@@ -2,11 +2,13 @@ import {
   ArrowUpRight,
   BookOpen,
   Briefcase,
+  Coffee,
   ExternalLink,
   FileText,
   FlaskConical,
   Globe,
   GraduationCap,
+  Info,
   Square,
   Volume2,
 } from 'lucide-react'
@@ -168,6 +170,19 @@ export function AuthorView({ onSelectUnit }: AuthorViewProps) {
               </a>
             </div>
 
+            <a
+              href="https://buymeacoffee.com/javacpc3"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold shadow-xs transition-colors"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Coffee className="w-4 h-4" />
+                Buy Me a Coffee
+              </span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+
             {speech.supported && (
               <button
                 type="button"
@@ -322,6 +337,14 @@ export function AuthorView({ onSelectUnit }: AuthorViewProps) {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Collaboration & Feedback Notice */}
+      <section className="rounded-2xl border border-indigo-500/20 bg-indigo-500/6 p-4 sm:p-5 flex items-start gap-3">
+        <Info className="w-4.5 h-4.5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+        <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
+          內容與AI協作，若有錯誤，請各方先進來信斧正。末學也會持續更新。感謝大家。
+        </p>
       </section>
     </div>
   )
