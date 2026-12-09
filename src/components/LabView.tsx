@@ -1,0 +1,313 @@
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Compass,
+  Lightbulb,
+  Link2,
+  Scale,
+  Sigma,
+  Target,
+} from 'lucide-react'
+import { useState } from 'react'
+import { CURRICULUM_UNITS, getLayerById, getUnitById } from '../data/curriculum'
+import { SimulatorRegistry } from '../simulators/SimulatorRegistry'
+import type { CurriculumUnit } from '../types/curriculum'
+import { AlgorithmThumbnail } from './AlgorithmThumbnail'
+import { MathFormula } from './MathFormula'
+
+interface LabViewProps {
+  unit: CurriculumUnit
+  onSelectUnit: (unitId: string) => void
+  onBackToPoster: () => void
+}
+
+export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
+  const [showDerivations, setShowDerivations] = useState(true)
+
+  const layer = getLayerById(unit.layerId)
+  const currentIndex = CURRICULUM_UNITS.findIndex((u) => u.id === unit.id)
+  const prevUnit = currentIndex > 0 ? CURRICULUM_UNITS[currentIndex - 1] : null
+  const nextUnit =
+    currentIndex < CURRICULUM_UNITS.length - 1
+      ? CURRICULUM_UNITS[currentIndex + 1]
+      : null
+
+  return (
+    <div className="space-y-5">
+      {/* Top Unit Navigation Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onBackToPoster}
+            className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-alt)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            返回卡片牆
+          </button>
+          <span
+            className="px-2 py-0.5 rounded-md text-xs font-bold font-mono-code text-white"
+            style={{ backgroundColor: unit.accentColor }}
+          >
+            單元 {unit.id}
+          </span>
+          <div>
+            <h1 className="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-tight">
+              {unit.titleZh}
+              <span className="ml-2 text-xs sm:text-sm font-medium text-[var(--text-secondary)]">
+                {unit.titleEn}
+              </span>
+            </h1>
+            {layer && (
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                Layer {layer.order}：{layer.titleZh}
+                {unit.sixLayerTag ? ` · ${unit.sixLayerTag}` : ''}
+                {unit.refImageTag ? ` · ${unit.refImageTag}` : ''}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {prevUnit && (
+            <button
+              type="button"
+              onClick={() => onSelectUnit(prevUnit.id)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] hover:border-indigo-400 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              {prevUnit.id}
+            </button>
+          )}
+          <select
+            aria-label="切換學習單元"
+            value={unit.id}
+            onChange={(e) => onSelectUnit(e.target.value)}
+            className="text-xs rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] text-[var(--text-primary)] px-2.5 py-1.5 max-w-[210px] focus:outline-none focus:border-indigo-500 cursor-pointer"
+          >
+            {CURRICULUM_UNITS.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.status === 'ready' ? '● ' : '○ '}
+                {u.id} {u.titleZh}
+              </option>
+            ))}
+          </select>
+          {nextUnit && (
+            <button
+              type="button"
+              onClick={() => onSelectUnit(nextUnit.id)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] hover:border-indigo-400 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+            >
+              {nextUnit.id}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Main Split Layout: Interactive SVG Simulator (Left 7/12) + Dual-Track Math Panel (Right 5/12) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left: Live Vector Simulator */}
+        <div className="xl:col-span-7 space-y-4">
+          {unit.status === 'ready' ? (
+            <SimulatorRegistry unitId={unit.id} />
+          ) : (
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+                  <Clock className="w-3.5 h-3.5" />
+                  排程於 Milestone {unit.milestone} 實作互動模擬器
+                </span>
+                <span className="text-xs font-mono-code text-[var(--text-secondary)]">
+                  Layer {layer?.order}
+                </span>
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] grid-paper-card p-6 flex flex-col items-center justify-center gap-3">
+                <div className="w-64">
+                  <AlgorithmThumbnail unit={unit} />
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] text-center max-w-md">
+                  此單元目前展示核心數學公式、白話直覺與示意結構圖；完整互動數據模擬畫布將於{' '}
+                  <strong>Milestone {unit.milestone}</strong> 推出。您可以先探索已上線的 41 個互動實驗室（Layer 0 ～ Layer 7）。
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Pros, Cons & Real-world Use Cases */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+              <h4 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mb-2">
+                <Scale className="w-3.5 h-3.5" />
+                核心優勢
+              </h4>
+              <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside leading-relaxed">
+                {unit.pros.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+              <h4 className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 mb-2">
+                <Compass className="w-3.5 h-3.5" />
+                限制與注意事項
+              </h4>
+              <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside leading-relaxed">
+                {unit.cons.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+              <h4 className="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 mb-2">
+                <Target className="w-3.5 h-3.5" />
+                實務應用場景
+              </h4>
+              <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside leading-relaxed">
+                {unit.useCases.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Dual-Track Math & Intuition Panel */}
+        <div className="xl:col-span-5 space-y-4">
+          {/* Plain-language Intuition */}
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs space-y-2">
+            <h3 className="text-sm font-bold flex items-center gap-1.5 text-[var(--text-primary)]">
+              <Lightbulb className="w-4 h-4 text-amber-500" />
+              白話直覺核心
+            </h3>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+              {unit.intuition}
+            </p>
+            {unit.crossLinkNote && (
+              <div className="mt-2 p-2.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-xs text-violet-700 dark:text-violet-300 flex items-start gap-2">
+                <Link2 className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{unit.crossLinkNote}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Core Mathematical Formulas + Symbol Table */}
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs space-y-3">
+            <h3 className="text-sm font-bold flex items-center gap-1.5 text-[var(--text-primary)]">
+              <Sigma className="w-4 h-4 text-indigo-500" />
+              核心數學公式與符號對照
+            </h3>
+            <div className="rounded-lg bg-[var(--bg-surface-alt)] border border-[var(--border-subtle)] px-3 py-3 text-center overflow-x-auto space-y-2">
+              <MathFormula latex={unit.formulaLatex} display />
+              {unit.secondaryFormulaLatex && (
+                <div className="pt-2 border-t border-[var(--border-subtle)]/80">
+                  <MathFormula latex={unit.secondaryFormulaLatex} display />
+                </div>
+              )}
+            </div>
+
+            {unit.symbols.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  符號意義表
+                </div>
+                <div className="divide-y divide-[var(--border-subtle)]/70 border border-[var(--border-subtle)]/80 rounded-lg overflow-hidden">
+                  {unit.symbols.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-baseline gap-3 px-3 py-2 text-xs bg-[var(--bg-surface)]"
+                    >
+                      <div className="min-w-[84px] shrink-0 text-indigo-700 dark:text-indigo-300 font-medium">
+                        <MathFormula latex={item.symbol} />
+                      </div>
+                      <div className="text-[var(--text-secondary)] leading-relaxed">
+                        {item.meaning}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Expandable Step-by-Step Derivation */}
+          {unit.derivationSteps.length > 0 && (
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setShowDerivations((v) => !v)}
+                className="w-full flex items-center justify-between px-4 py-3 text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--bg-surface-alt)]/60 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-1.5">
+                  <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  單步數學推導與關鍵算式（{unit.derivationSteps.length} 步）
+                </span>
+                {showDerivations ? (
+                  <ChevronUp className="w-4 h-4 text-[var(--text-secondary)]" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-[var(--text-secondary)]" />
+                )}
+              </button>
+
+              {showDerivations && (
+                <div className="px-4 pb-4 space-y-3 border-t border-[var(--border-subtle)] pt-3">
+                  {unit.derivationSteps.map((step, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-lg border border-[var(--border-subtle)]/80 bg-[var(--bg-surface-alt)]/60 p-3 space-y-1.5"
+                    >
+                      <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-mono-code inline-flex items-center justify-center shrink-0">
+                          {idx + 1}
+                        </span>
+                        {step.title}
+                      </div>
+                      <div className="px-2 py-1.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)]/60 overflow-x-auto katex-compact">
+                        <MathFormula latex={step.formula} display />
+                      </div>
+                      <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                        {step.note}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Prerequisites */}
+          {unit.prerequisites.length > 0 && (
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs">
+              <div className="text-xs font-bold text-[var(--text-primary)] mb-2">
+                建議先修關聯單元
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {unit.prerequisites.map((preId) => {
+                  const pre = getUnitById(preId)
+                  if (!pre) return null
+                  return (
+                    <button
+                      key={preId}
+                      type="button"
+                      onClick={() => onSelectUnit(preId)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--bg-surface-alt)] border border-[var(--border-subtle)] hover:border-indigo-400 text-[var(--text-primary)] cursor-pointer transition-colors"
+                    >
+                      <span className="font-mono-code text-[10px] text-indigo-600 dark:text-indigo-400">
+                        {pre.id}
+                      </span>
+                      {pre.titleZh}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

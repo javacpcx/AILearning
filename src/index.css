@@ -1,0 +1,88 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-page: #f8f9f5;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f1f4ec;
+  --grid-minor: rgba(100, 116, 139, 0.09);
+  --grid-major: rgba(100, 116, 139, 0.18);
+  --border-subtle: #dde2d7;
+  --text-primary: #18212f;
+  --text-secondary: #4a5568;
+  --accent-indigo: #3b5bdb;
+  --accent-crimson: #d94848;
+  --accent-emerald: #19946b;
+  --accent-amber: #d97706;
+  --accent-violet: #7c3aed;
+}
+
+.dark {
+  --bg-page: #0c111b;
+  --bg-surface: #131b2b;
+  --bg-surface-alt: #1a2438;
+  --grid-minor: rgba(148, 163, 184, 0.06);
+  --grid-major: rgba(148, 163, 184, 0.14);
+  --border-subtle: #25334d;
+  --text-primary: #eef2f8;
+  --text-secondary: #9fb0c7;
+  --accent-indigo: #6384ff;
+  --accent-crimson: #f87171;
+  --accent-emerald: #34d399;
+  --accent-amber: #fbbf24;
+  --accent-violet: #a78bfa;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Architectural Scientific Grid Paper (inspired by Figure 2 & Figure 3) */
+.grid-paper {
+  background-color: var(--bg-page);
+  background-image:
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+.grid-paper-card {
+  background-color: var(--bg-surface);
+  background-image:
+    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* KaTeX typography refinement */
+.katex-display {
+  margin: 0.4rem 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
+.katex {
+  font-size: 1.02em;
+}
+
+.katex-compact .katex {
+  font-size: 0.86em;
+}
+
+/* Custom Range Slider */
+input[type="range"] {
+  accent-color: var(--accent-indigo);
+}

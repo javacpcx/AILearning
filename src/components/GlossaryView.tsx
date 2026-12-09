@@ -1,0 +1,331 @@
+import { ArrowUpRight, BookMarked, FlaskConical, Link2, Search, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { getUnitById } from '../data/curriculum'
+import {
+  GLOSSARY_CATEGORIES,
+  GLOSSARY_ENTRIES,
+  type GlossaryCategory,
+} from '../data/glossary'
+import { MathFormula } from './MathFormula'
+
+interface GlossaryViewProps {
+  onSelectUnit: (unitId: string) => void
+}
+
+const CAT_COLORS: Record<GlossaryCategory, string> = {
+  數學與最佳化: '#3b5bdb',
+  '經典 ML 與評估': '#d94848',
+  '分群、降維與異常': '#0284c7',
+  神經網路與深度學習: '#7c3aed',
+  'Transformer 與 LLM': '#0f766e',
+  前沿主流與多模態: '#c026d3',
+  強化學習: '#b45309',
+}
+
+export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<GlossaryCategory | 'ALL'>('ALL')
+  const [letter, setLetter] = useState<string>('ALL')
+  const [highlightedId, setHighlightedId] = useState<string | null>(null)
+
+  const entryMap = useMemo(() => {
+    const m = new Map(GLOSSARY_ENTRIES.map((e) => [e.id, e]))
+    return m
+  }, [])
+
+  const availableLetters = useMemo(() => {
+    const set = new Set<string>()
+    for (const e of GLOSSARY_ENTRIES) {
+      set.add(e.termEn[0].toUpperCase())
+    }
+    return [...set].sort()
+  }, [])
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return GLOSSARY_ENTRIES.filter((entry) => {
+      if (category !== 'ALL' && entry.category !== category) return false
+      if (letter !== 'ALL' && entry.termEn[0].toUpperCase() !== letter) return false
+      if (q) {
+        const hay = `${entry.termZh} ${entry.termEn} ${entry.abbr ?? ''} ${entry.summary} ${entry.detail ?? ''} ${entry.category}`.toLowerCase()
+        if (!hay.includes(q)) return false
+      }
+      return true
+    })
+  }, [query, category, letter])
+
+  const jumpToTerm = (targetId: string) => {
+    // Clear filters if target is currently hidden
+    const visible = filtered.some((e) => e.id === targetId)
+    if (!visible) {
+      setQuery('')
+      setCategory('ALL')
+      setLetter('ALL')
+    }
+    setHighlightedId(targetId)
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        const el = document.getElementById(`glossary-term-${targetId}`)
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, 40)
+    })
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header + Search Panel */}
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] flex items-center gap-2">
+              <BookMarked className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+              AI 專有名詞互動字典（Glossary &amp; Knowledge Links）
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+              收錄 <strong>{GLOSSARY_ENTRIES.length}</strong> 個核心中英文 AI 專有名詞與 2025–2026 前沿術語（涵蓋多模態、Flow Matching、GRPO、FlashAttention、SHAP 等）；點擊關聯詞條可交叉跳轉，點擊實驗室標籤可一鍵啟動對應向量模擬器！
+            </p>
+          </div>
+
+          {/* Search box */}
+          <div className="relative w-full lg:w-80 shrink-0">
+            <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="搜尋中英文術語、縮寫（如 RoPE、過擬合、RAG）..."
+              className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-indigo-500"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                aria-label="清除搜尋"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Category filter pills */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border-subtle)]">
+          <button
+            type="button"
+            onClick={() => setCategory('ALL')}
+            className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+              category === 'ALL'
+                ? 'bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900'
+                : 'bg-[var(--bg-surface-alt)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            全部分類 ({GLOSSARY_ENTRIES.length})
+          </button>
+          {GLOSSARY_CATEGORIES.map((cat) => {
+            const count = GLOSSARY_ENTRIES.filter((e) => e.category === cat).length
+            const active = category === cat
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                  active
+                    ? 'text-white shadow-xs'
+                    : 'bg-[var(--bg-surface-alt)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+                style={active ? { backgroundColor: CAT_COLORS[cat] } : undefined}
+              >
+                <span
+                  className="w-2 h-2 rounded-full"
+                  style={{ backgroundColor: active ? '#fff' : CAT_COLORS[cat] }}
+                />
+                {cat} ({count})
+              </button>
+            )
+          })}
+        </div>
+
+        {/* A-Z Quick Index */}
+        <div className="flex flex-wrap items-center gap-1 text-[11px] font-mono-code">
+          <span className="text-[var(--text-secondary)] mr-1 font-sans">首字母：</span>
+          <button
+            type="button"
+            onClick={() => setLetter('ALL')}
+            className={`px-2 py-0.5 rounded cursor-pointer ${
+              letter === 'ALL'
+                ? 'bg-indigo-600 text-white font-bold'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-alt)]'
+            }`}
+          >
+            ALL
+          </button>
+          {availableLetters.map((ch) => (
+            <button
+              key={ch}
+              type="button"
+              onClick={() => setLetter(ch)}
+              className={`w-6 h-6 rounded inline-flex items-center justify-center cursor-pointer ${
+                letter === ch
+                  ? 'bg-indigo-600 text-white font-bold'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-alt)]'
+              }`}
+            >
+              {ch}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Results count */}
+      <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] px-1">
+        <span>
+          符合條件：<strong className="text-[var(--text-primary)]">{filtered.length}</strong> 個專有名詞
+        </span>
+        {(query || category !== 'ALL' || letter !== 'ALL') && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('')
+              setCategory('ALL')
+              setLetter('ALL')
+            }}
+            className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
+          >
+            重設所有篩選
+          </button>
+        )}
+      </div>
+
+      {/* Glossary Cards Grid */}
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
+          找不到符合「{query}」的專有名詞，請嘗試其他中英文關鍵字或重設篩選條件。
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filtered.map((entry) => {
+            const catColor = CAT_COLORS[entry.category]
+            const isHighlighted = highlightedId === entry.id
+            return (
+              <article
+                key={entry.id}
+                id={`glossary-term-${entry.id}`}
+                className={`rounded-xl border bg-[var(--bg-surface)] p-4 shadow-xs transition-all flex flex-col justify-between gap-3 ${
+                  isHighlighted
+                    ? 'border-amber-500 ring-2 ring-amber-400/50'
+                    : 'border-[var(--border-subtle)] hover:border-indigo-400/60'
+                }`}
+              >
+                <div className="space-y-2.5">
+                  {/* Top Title Row */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-bold text-base text-[var(--text-primary)]">
+                          {entry.termZh}
+                        </h3>
+                        {entry.abbr && (
+                          <span
+                            className="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono-code text-white"
+                            style={{ backgroundColor: catColor }}
+                          >
+                            {entry.abbr}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs font-mono-code text-[var(--text-secondary)] mt-0.5">
+                        {entry.termEn}
+                      </div>
+                    </div>
+                    <span
+                      className="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 border"
+                      style={{
+                        color: catColor,
+                        borderColor: `${catColor}44`,
+                        backgroundColor: `${catColor}12`,
+                      }}
+                    >
+                      {entry.category}
+                    </span>
+                  </div>
+
+                  {/* Summary + Detail */}
+                  <p className="text-xs sm:text-sm font-medium text-[var(--text-primary)] leading-relaxed">
+                    {entry.summary}
+                  </p>
+                  {entry.detail && (
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                      {entry.detail}
+                    </p>
+                  )}
+
+                  {/* Optional Formula */}
+                  {entry.formula && (
+                    <div className="rounded-lg bg-[var(--bg-surface-alt)] border border-[var(--border-subtle)]/80 px-3 py-1.5 text-center overflow-x-auto katex-compact">
+                      <MathFormula latex={entry.formula} />
+                    </div>
+                  )}
+                </div>
+
+                {/* Cross-links Footer */}
+                <div className="pt-2.5 border-t border-[var(--border-subtle)]/70 space-y-2">
+                  {/* Related Terms Cross-links */}
+                  {entry.relatedTerms.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[var(--text-secondary)]">
+                        <Link2 className="w-3 h-3" />
+                        關聯詞條：
+                      </span>
+                      {entry.relatedTerms.map((rid) => {
+                        const target = entryMap.get(rid)
+                        if (!target) return null
+                        return (
+                          <button
+                            key={rid}
+                            type="button"
+                            onClick={() => jumpToTerm(rid)}
+                            className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--bg-surface-alt)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+                          >
+                            {target.termZh}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+
+                  {/* Direct Interactive Lab Jump Buttons */}
+                  {entry.relatedUnits.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-indigo-600 dark:text-indigo-400">
+                        <FlaskConical className="w-3 h-3" />
+                        直達實驗室：
+                      </span>
+                      {entry.relatedUnits.map((uid) => {
+                        const unit = getUnitById(uid)
+                        if (!unit) return null
+                        return (
+                          <button
+                            key={uid}
+                            type="button"
+                            onClick={() => onSelectUnit(uid)}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/10 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white transition-colors cursor-pointer"
+                          >
+                            <span className="font-mono-code text-[10px]">{unit.id}</span>
+                            {unit.titleZh}
+                            <ArrowUpRight className="w-3 h-3" />
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
