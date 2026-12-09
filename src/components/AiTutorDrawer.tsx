@@ -40,9 +40,9 @@ interface AiTutorDrawerProps {
 
 const QUICK_PROMPTS = [
   '用高中生聽得懂的話再舉一個生活例子',
+  '用大學數學角度講解推導、數值與複雜度',
   '逐一解釋這條公式的每個符號意思',
   '幫我出 2 題觀念選擇題考考我',
-  '這個演算法在真實世界有哪些應用？',
 ]
 
 // Lightweight safe renderer for **bold**, $$display math$$, and $inline math$

@@ -1,3 +1,4 @@
+import { getUniversityVoiceScript } from '../data/universityVoiceScripts'
 import { getVoiceScript } from '../data/voiceScripts'
 import type { CurriculumUnit, ViewMode } from '../types/curriculum'
 
@@ -89,19 +90,22 @@ export function buildTutorSystemPrompt(unit: CurriculumUnit | null, view: ViewMo
   }
 
   const script = getVoiceScript(unit)
+  const uniScript = getUniversityVoiceScript(unit)
   const symbolText = unit.symbols.map((s) => `${s.symbol}：${s.meaning}`).join('；')
   return [
     baseRole,
     '',
     `【學生目前正在學習的單元】單元 ${unit.id}：${unit.titleZh}（${unit.titleEn}）`,
     `【核心公式】$${unit.formulaLatex}$`,
+    `【進階數學關鍵式】$${uniScript.mathFocusLatex}$`,
     `【符號說明】${symbolText}`,
     `【白話直覺】${unit.intuition}`,
     `【高中生比喻摘要】${script.headline}。${script.segments[0]?.text ?? ''}`,
+    `【大學數學重點】${uniScript.headline}。${uniScript.segments.map((s) => `${s.tag}：${s.text}`).join(' ')}`,
     `【優點】${unit.pros.join('、')}`,
     `【限制】${unit.cons.join('、')}`,
     `【常見應用】${unit.useCases.join('、')}`,
-    '請優先結合上述當前單元的互動模擬器與數學公式來回答學生提問。',
+    '請依學生提問深度自動切換語氣：要求白話時用高中生聽得懂的生活比喻；要求大學／進階數學時務實清晰講解建模、推導、數值穩定性與複雜度。',
   ].join('\n')
 }
 
@@ -110,6 +114,10 @@ export function buildOfflineQuickAnswer(question: string, unit: CurriculumUnit |
     return '目前尚未設定 AI API 金鑰，無法進行自由問答。\n\n請點擊上方「⚙️ API 設定」，貼入免費的 **Google Gemini API Key**（或 OpenAI / 自訂相容端點）即可立即啟用即時 AI 助教！'
   }
   const script = getVoiceScript(unit)
+  const uniScript = getUniversityVoiceScript(unit)
+  if (question.includes('大學') || question.includes('推導') || question.includes('複雜度')) {
+    return `**單元 ${unit.id} ${unit.titleZh}（大學數學進階解析）：**\n$$${uniScript.mathFocusLatex}$$\n${uniScript.segments.map((s) => `**${s.tag}：** ${s.text}`).join('\n\n')}\n\n（💡 這是離線內建大學進階導讀；填入上方免費 Gemini API Key 即可針對任何推導步驟無限追問！）`
+  }
   if (question.includes('符號') || question.includes('公式')) {
     const syms = unit.symbols.map((s) => `- $${s.symbol}$：${s.meaning}`).join('\n')
     return `**單元 ${unit.id} ${unit.titleZh} 核心公式：**\n$$${unit.formulaLatex}$$\n**符號白話對照：**\n${syms}\n\n（💡 這是離線內建速查；填入上方免費 Gemini API Key 後即可針對任意細節無限追問！）`
