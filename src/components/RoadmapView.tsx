@@ -57,22 +57,22 @@ export function RoadmapView({ onSelectUnit, onFilterLayerInPoster }: RoadmapView
               從線性代數與梯度下降出發，依序建構經典監督式 ML、樹模型集成、分群、降維異常偵測、神經網路、深度生成架構、Transformer／LLM、強化學習，延伸至 2025–2026 前沿多模態、GRPO 推理、GNN、Flow Matching／Mamba、量化加速與 SHAP 可解釋性。每個單元皆以純 SVG 向量圖搭配即時前端數學演算呈現，並支援一鍵匯出向量素材。
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-3 shrink-0">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] px-4 py-3 text-center">
-              <div className="text-2xl font-bold font-mono-code text-indigo-600 dark:text-indigo-400">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] px-2.5 sm:px-4 py-2.5 sm:py-3 text-center min-w-0">
+              <div className="text-xl sm:text-2xl font-bold font-mono-code text-indigo-600 dark:text-indigo-400">
                 {CURRICULUM_LAYERS.length}
               </div>
-              <div className="text-xs text-[var(--text-secondary)] mt-0.5">學習層級</div>
+              <div className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5">學習層級</div>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] px-4 py-3 text-center">
-              <div className="text-2xl font-bold font-mono-code text-emerald-600 dark:text-emerald-400">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] px-2.5 sm:px-4 py-2.5 sm:py-3 text-center min-w-0">
+              <div className="text-xl sm:text-2xl font-bold font-mono-code text-emerald-600 dark:text-emerald-400">
                 {readyCount}/{CURRICULUM_UNITS.length}
               </div>
-              <div className="text-xs text-[var(--text-secondary)] mt-0.5">已上線實驗室</div>
+              <div className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5">已上線實驗室</div>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] px-4 py-3 text-center">
-              <div className="text-2xl font-bold font-mono-code text-amber-600 dark:text-amber-400">SVG</div>
-              <div className="text-xs text-[var(--text-secondary)] mt-0.5">純向量可匯出</div>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] px-2.5 sm:px-4 py-2.5 sm:py-3 text-center min-w-0">
+              <div className="text-xl sm:text-2xl font-bold font-mono-code text-amber-600 dark:text-amber-400">SVG</div>
+              <div className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5">純向量可匯出</div>
             </div>
           </div>
         </div>
@@ -85,12 +85,16 @@ export function RoadmapView({ onSelectUnit, onFilterLayerInPoster }: RoadmapView
         filename="ai-curriculum-roadmap.svg"
       >
         {(svgRef) => (
-          <div className="overflow-x-auto">
-            <svg
-              ref={svgRef}
-              viewBox="0 0 1252 384"
-              className="w-full min-w-[860px] h-auto select-none"
-            >
+          <div className="min-w-0 space-y-1.5">
+            <div className="lg:hidden text-[11px] text-center font-medium text-indigo-600 dark:text-indigo-400">
+              ← 手機可左右滑動檢視完整 10 層路線圖，或直接點選下方單元清單 →
+            </div>
+            <div className="overflow-x-auto pb-1">
+              <svg
+                ref={svgRef}
+                viewBox="0 0 1252 384"
+                className="w-full min-w-[860px] h-auto select-none"
+              >
               <defs>
                 <marker id="rm-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
                   <path d="M0,1 L7,4 L0,7 Z" fill="#64748b" />
@@ -225,15 +229,16 @@ export function RoadmapView({ onSelectUnit, onFilterLayerInPoster }: RoadmapView
                 )
               })}
             </svg>
+            </div>
           </div>
         )}
       </SvgExportFrame>
 
       {/* Detailed 10-Layer Unit Index */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold flex items-center gap-2 text-[var(--text-primary)]">
-            <Layers className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <h2 className="text-base sm:text-lg font-bold flex items-center gap-2 text-[var(--text-primary)]">
+            <Layers className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
             全學程十層單元清單（點擊立即進入實驗室）
           </h2>
           <span className="text-xs text-[var(--text-secondary)]">
@@ -247,7 +252,7 @@ export function RoadmapView({ onSelectUnit, onFilterLayerInPoster }: RoadmapView
             return (
               <div
                 key={layer.id}
-                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs flex flex-col justify-between"
+                className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">

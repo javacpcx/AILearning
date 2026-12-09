@@ -40,24 +40,24 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
   return (
     <div className="space-y-5">
       {/* Top Unit Navigation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-xs">
-        <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 sm:px-4 py-3 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onBackToPoster}
-            className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-alt)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-alt)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             返回卡片牆
           </button>
           <span
-            className="px-2 py-0.5 rounded-md text-xs font-bold font-mono-code text-white"
+            className="px-2 py-0.5 rounded-md text-xs font-bold font-mono-code text-white shrink-0"
             style={{ backgroundColor: unit.accentColor }}
           >
             單元 {unit.id}
           </span>
-          <div>
-            <h1 className="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-tight">
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-tight break-words">
               {unit.titleZh}
               <span className="ml-2 text-xs sm:text-sm font-medium text-[var(--text-secondary)]">
                 {unit.titleEn}
@@ -73,12 +73,12 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
           {prevUnit && (
             <button
               type="button"
               onClick={() => onSelectUnit(prevUnit.id)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] hover:border-indigo-400 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] hover:border-indigo-400 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               {prevUnit.id}
@@ -88,7 +88,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
             aria-label="切換學習單元"
             value={unit.id}
             onChange={(e) => onSelectUnit(e.target.value)}
-            className="text-xs rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] text-[var(--text-primary)] px-2.5 py-1.5 max-w-[210px] focus:outline-none focus:border-indigo-500 cursor-pointer"
+            className="flex-1 min-w-0 sm:flex-initial text-xs rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] text-[var(--text-primary)] px-2.5 py-1.5 sm:max-w-[210px] focus:outline-none focus:border-indigo-500 cursor-pointer"
           >
             {CURRICULUM_UNITS.map((u) => (
               <option key={u.id} value={u.id}>
@@ -101,7 +101,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
             <button
               type="button"
               onClick={() => onSelectUnit(nextUnit.id)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] hover:border-indigo-400 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] hover:border-indigo-400 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors shrink-0"
             >
               {nextUnit.id}
               <ArrowRight className="w-3.5 h-3.5" />
@@ -116,7 +116,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
       {/* Main Split Layout: Interactive SVG Simulator (Left 7/12) + Dual-Track Math Panel (Right 5/12) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left: Live Vector Simulator */}
-        <div className="xl:col-span-7 space-y-4">
+        <div className="xl:col-span-7 min-w-0 space-y-4">
           {unit.status === 'ready' ? (
             <SimulatorRegistry unitId={unit.id} />
           ) : (
@@ -181,7 +181,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
         </div>
 
         {/* Right: Dual-Track Math & Intuition Panel */}
-        <div className="xl:col-span-5 space-y-4">
+        <div className="xl:col-span-5 min-w-0 space-y-4">
           {/* Plain-language Intuition */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs space-y-2">
             <h3 className="text-sm font-bold flex items-center gap-1.5 text-[var(--text-primary)]">
@@ -225,10 +225,10 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
                       key={idx}
                       className="flex items-baseline gap-3 px-3 py-2 text-xs bg-[var(--bg-surface)]"
                     >
-                      <div className="min-w-[84px] shrink-0 text-indigo-700 dark:text-indigo-300 font-medium">
+                      <div className="min-w-[68px] sm:min-w-[84px] max-w-[110px] overflow-x-auto shrink-0 text-indigo-700 dark:text-indigo-300 font-medium">
                         <MathFormula latex={item.symbol} />
                       </div>
-                      <div className="text-[var(--text-secondary)] leading-relaxed">
+                      <div className="min-w-0 flex-1 text-[var(--text-secondary)] leading-relaxed break-words">
                         {item.meaning}
                       </div>
                     </div>

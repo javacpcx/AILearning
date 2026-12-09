@@ -35,8 +35,14 @@
   --accent-violet: #a78bfa;
 }
 
+html,
 body {
   margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
   font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-page);
   color: var(--text-primary);
@@ -69,6 +75,7 @@ body {
 /* KaTeX typography refinement */
 .katex-display {
   margin: 0.4rem 0 !important;
+  max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   padding-bottom: 2px;
@@ -80,6 +87,26 @@ body {
 
 .katex-compact .katex {
   font-size: 0.86em;
+}
+
+@media (max-width: 640px) {
+  .katex {
+    font-size: 0.88em;
+  }
+
+  .katex-compact .katex {
+    font-size: 0.78em;
+  }
+}
+
+/* Hide scrollbars for sleek mobile horizontal filter strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom Range Slider */

@@ -67,21 +67,21 @@ export function SvgExportFrame({
   }
 
   return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/70">
-        <div>
-          <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
+    <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/70">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)] break-words">{title}</h3>
           {subtitle && (
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">{subtitle}</p>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed">{subtitle}</p>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
           {headerActions}
           {onReset && (
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-indigo-400 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-indigo-400 transition-colors cursor-pointer"
               title="重設初始狀態"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -91,7 +91,7 @@ export function SvgExportFrame({
           <button
             type="button"
             onClick={handleExportSvg}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors cursor-pointer shadow-xs"
             title="匯出純向量 SVG 圖檔"
           >
             <Download className="w-3.5 h-3.5" />
@@ -100,12 +100,12 @@ export function SvgExportFrame({
         </div>
       </div>
 
-      <div className="grid-paper-card p-3 sm:p-4">
+      <div className="grid-paper-card p-2.5 sm:p-4 overflow-x-auto">
         {children(svgRef)}
       </div>
 
       {footer && (
-        <div className="px-4 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/50">
+        <div className="px-3 sm:px-4 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/50 min-w-0">
           {footer}
         </div>
       )}

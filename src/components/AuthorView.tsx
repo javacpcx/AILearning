@@ -213,7 +213,7 @@ export function AuthorView({ onSelectUnit }: AuthorViewProps) {
       {/* Two-Column Grid: Teaching Journey & Featured Book */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Teaching Experience */}
-        <section className="lg:col-span-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs space-y-4">
+        <section className="lg:col-span-7 min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs space-y-4">
           <h2 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
             <Briefcase className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
             教學與專業軌跡
@@ -239,7 +239,7 @@ export function AuthorView({ onSelectUnit }: AuthorViewProps) {
         </section>
 
         {/* Featured Book */}
-        <section className="lg:col-span-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs flex flex-col justify-between gap-4">
+        <section className="lg:col-span-5 min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs flex flex-col justify-between gap-4">
           <div className="space-y-3">
             <h2 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -295,18 +295,18 @@ export function AuthorView({ onSelectUnit }: AuthorViewProps) {
               key={pub.title}
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono-code font-bold bg-teal-500/12 text-teal-700 dark:text-teal-300">
+              <div className="space-y-1 min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-mono-code font-bold bg-teal-500/12 text-teal-700 dark:text-teal-300 shrink-0">
                     {pub.year}
                   </span>
-                  <span className="text-xs font-medium text-[var(--text-secondary)]">{pub.venue}</span>
+                  <span className="text-xs font-medium text-[var(--text-secondary)] break-words">{pub.venue}</span>
                 </div>
                 <a
                   href={pub.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block text-sm font-bold text-[var(--text-primary)] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors leading-snug"
+                  className="block text-sm font-bold text-[var(--text-primary)] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors leading-snug break-words"
                 >
                   {pub.title}
                 </a>

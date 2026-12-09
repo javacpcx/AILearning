@@ -210,7 +210,7 @@ export function XaiEvalLab() {
                 <input type="range" min={0.2} max={3.2} step={0.1} value={dPrime} onChange={(e) => setDPrime(Number(e.target.value))} className="w-full" />
               </label>
             </div>
-            <div className="grid grid-cols-4 gap-2 text-center font-mono-code">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center font-mono-code">
               <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] py-1.5">
                 <div className="text-[10px] text-[var(--text-secondary)]">AUC 面積</div>
                 <div className="font-bold text-indigo-600">{rocSim.auc.toFixed(3)}</div>

@@ -225,7 +225,7 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-lg hover:shadow-xl transition-all cursor-pointer ring-4 ring-indigo-500/20"
+          className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-lg hover:shadow-xl transition-all cursor-pointer ring-4 ring-indigo-500/20"
           title="開啟 AI 學習助教，隨時提問"
         >
           <Sparkles className="w-4 h-4" />

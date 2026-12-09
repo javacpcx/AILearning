@@ -110,11 +110,11 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
         </div>
 
         {/* Category filter pills */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border-subtle)]">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border-subtle)] overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setCategory('ALL')}
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors shrink-0 ${
               category === 'ALL'
                 ? 'bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900'
                 : 'bg-[var(--bg-surface-alt)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -130,7 +130,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors shrink-0 ${
                   active
                     ? 'text-white shadow-xs'
                     : 'bg-[var(--bg-surface-alt)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -212,30 +212,30 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
               <article
                 key={entry.id}
                 id={`glossary-term-${entry.id}`}
-                className={`rounded-xl border bg-[var(--bg-surface)] p-4 shadow-xs transition-all flex flex-col justify-between gap-3 ${
+                className={`min-w-0 rounded-xl border bg-[var(--bg-surface)] p-4 shadow-xs transition-all flex flex-col justify-between gap-3 overflow-hidden ${
                   isHighlighted
                     ? 'border-amber-500 ring-2 ring-amber-400/50'
                     : 'border-[var(--border-subtle)] hover:border-indigo-400/60'
                 }`}
               >
-                <div className="space-y-2.5">
+                <div className="space-y-2.5 min-w-0">
                   {/* Top Title Row */}
                   <div className="flex items-start justify-between gap-2">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-bold text-base text-[var(--text-primary)]">
+                        <h3 className="font-bold text-base text-[var(--text-primary)] break-words">
                           {entry.termZh}
                         </h3>
                         {entry.abbr && (
                           <span
-                            className="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono-code text-white"
+                            className="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono-code text-white shrink-0"
                             style={{ backgroundColor: catColor }}
                           >
                             {entry.abbr}
                           </span>
                         )}
                       </div>
-                      <div className="text-xs font-mono-code text-[var(--text-secondary)] mt-0.5">
+                      <div className="text-xs font-mono-code text-[var(--text-secondary)] mt-0.5 break-words">
                         {entry.termEn}
                       </div>
                     </div>

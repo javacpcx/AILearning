@@ -80,7 +80,7 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
     >
       {/* Main Compact Player Row */}
       <div
-        className={`px-4 py-3 flex flex-wrap items-center justify-between gap-3 ${
+        className={`px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 ${
           isUni
             ? 'bg-gradient-to-r from-violet-500/10 via-transparent to-sky-500/10'
             : 'bg-gradient-to-r from-indigo-500/8 via-transparent to-teal-500/8'
@@ -165,7 +165,7 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
         </div>
 
         {/* Controls: Stop, Replay, Speed, Voice picker, Transcript toggle */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto pt-1 sm:pt-0 border-t sm:border-t-0 border-[var(--border-subtle)]/50">
           {speech.status !== 'idle' && (
             <>
               <button
@@ -258,7 +258,7 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
                   key={seg.tag}
                   type="button"
                   onClick={() => speech.supported && handlePlayFromSegment(idx)}
-                  className={`text-left rounded-xl p-3 border transition-all ${
+                  className={`min-w-0 text-left rounded-xl p-3 border transition-all ${
                     speech.supported ? 'cursor-pointer' : 'cursor-default'
                   } ${
                     isCurrent

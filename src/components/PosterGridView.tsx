@@ -49,8 +49,8 @@ export function PosterGridView({
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           {/* Quick Presets */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] mr-1">
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] mr-1 shrink-0">
               <Filter className="w-3.5 h-3.5" />
               快速視角：
             </span>
@@ -71,7 +71,7 @@ export function PosterGridView({
                   setPreset(key)
                   if (key !== 'ALL') onLayerFilterChange('ALL')
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                   preset === key
                     ? 'bg-indigo-600 text-white shadow-xs'
                     : 'bg-[var(--bg-surface-alt)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -96,11 +96,11 @@ export function PosterGridView({
         </div>
 
         {/* Layer pills */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border-subtle)]">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border-subtle)] overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => onLayerFilterChange('ALL')}
-            className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors shrink-0 ${
               initialLayerFilter === 'ALL'
                 ? 'bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-alt)]'
@@ -116,7 +116,7 @@ export function PosterGridView({
                 onLayerFilterChange(layer.id)
                 setPreset('ALL')
               }}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors shrink-0 ${
                 initialLayerFilter === layer.id
                   ? 'text-white shadow-xs'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-alt)]'
@@ -141,7 +141,7 @@ export function PosterGridView({
       </div>
 
       {/* Poster Cheat-Sheet Grid (3-column like Figure 1) */}
-      <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] px-1">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs text-[var(--text-secondary)] px-1">
         <span>
           顯示 <strong className="text-[var(--text-primary)]">{filteredUnits.length}</strong> 個演算法卡片（點擊任一卡片進入互動實驗室）
         </span>
@@ -151,28 +151,28 @@ export function PosterGridView({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {filteredUnits.map((unit) => (
           <article
             key={unit.id}
             onClick={() => onSelectUnit(unit.id)}
-            className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-indigo-500/70 hover:shadow-md transition-all cursor-pointer overflow-hidden flex flex-col"
+            className="group min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-indigo-500/70 hover:shadow-md transition-all cursor-pointer overflow-hidden flex flex-col"
           >
             {/* Card Header */}
             <div className="px-4 pt-3.5 pb-2 flex items-start justify-between gap-2">
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono-code text-white"
+                    className="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono-code text-white shrink-0"
                     style={{ backgroundColor: unit.accentColor }}
                   >
                     {unit.id}
                   </span>
-                  <h3 className="font-bold text-sm text-[var(--text-primary)] group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                  <h3 className="font-bold text-sm text-[var(--text-primary)] group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
                     {unit.titleZh}
                   </h3>
                 </div>
-                <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 font-medium">
+                <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 font-medium truncate">
                   {unit.titleEn}
                 </p>
               </div>
