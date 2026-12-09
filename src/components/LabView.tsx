@@ -18,6 +18,7 @@ import { SimulatorRegistry } from '../simulators/SimulatorRegistry'
 import type { CurriculumUnit } from '../types/curriculum'
 import { AlgorithmThumbnail } from './AlgorithmThumbnail'
 import { MathFormula } from './MathFormula'
+import { VoiceNarrationBar } from './VoiceNarrationBar'
 
 interface LabViewProps {
   unit: CurriculumUnit
@@ -108,6 +109,9 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
           )}
         </div>
       </div>
+
+      {/* High-School Friendly Voice Teaching Guide */}
+      <VoiceNarrationBar key={unit.id} unit={unit} />
 
       {/* Main Split Layout: Interactive SVG Simulator (Left 7/12) + Dual-Track Math Panel (Right 5/12) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">

@@ -1,5 +1,7 @@
-import { BookMarked, Compass, FlaskConical, LayoutGrid, Moon, Sigma, Sun } from 'lucide-react'
+import { BookMarked, Compass, FlaskConical, LayoutGrid, Moon, Sigma, Sun, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { AiTutorDrawer } from './components/AiTutorDrawer'
+import { AuthorView } from './components/AuthorView'
 import { GlossaryView } from './components/GlossaryView'
 import { LabView } from './components/LabView'
 import { PosterGridView } from './components/PosterGridView'
@@ -63,6 +65,7 @@ export function App() {
                 ['poster', '海報卡片牆', LayoutGrid],
                 ['lab', '互動實驗室', FlaskConical],
                 ['glossary', '專有名詞', BookMarked],
+                ['author', '關於作者', UserRound],
               ] as const
             ).map(([id, label, Icon]) => (
               <button
@@ -117,11 +120,25 @@ export function App() {
           />
         )}
         {view === 'glossary' && <GlossaryView onSelectUnit={openUnitLab} />}
+        {view === 'author' && <AuthorView onSelectUnit={openUnitLab} />}
       </main>
+
+      {/* Floating Context-Aware AI Tutor Drawer */}
+      <AiTutorDrawer currentView={view} activeUnit={selectedUnit} />
 
       {/* Footer */}
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 py-4 px-4 text-center text-xs text-[var(--text-secondary)]">
-        AI 全領域互動向量圖學程（10 層 51 單元 ＋ 69 則專有名詞）｜純前端 SVG 向量渲染 ＋ KaTeX 數學公式 ＋ 即時演算法數據模擬
+        AI 全領域互動向量圖學程（10 層 51 單元 ＋ 語音教學 ＋ AI 助教）｜作者：
+        <button
+          type="button"
+          onClick={() => {
+            setView('author')
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+          className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+        >
+          林岱銳 Dai-Rui Lin, Ph.D.
+        </button>
       </footer>
     </div>
   )

@@ -10,7 +10,7 @@ export type LayerId =
   | 'L8'
   | 'L9'
 
-export type ViewMode = 'roadmap' | 'poster' | 'lab' | 'glossary'
+export type ViewMode = 'roadmap' | 'poster' | 'lab' | 'glossary' | 'author'
 
 export type SixLayerTag =
   | '六層 L1｜Classic ML'
