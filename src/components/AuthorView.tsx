@@ -145,6 +145,19 @@ export function AuthorView({ onSelectUnit }: AuthorViewProps) {
               <ArrowUpRight className="w-4 h-4" />
             </a>
 
+            <a
+              href="https://revgenai.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition-colors"
+            >
+              <span className="inline-flex items-center gap-2">
+                <BookOpen className="w-4 h-4" />
+                AI賦能與逆向工程(教學)
+              </span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+
             <div className="grid grid-cols-2 gap-2">
               <a
                 href="https://www.linkedin.com/in/dai-rui-lin-00b406108/"
