@@ -518,8 +518,8 @@ const pack: LanguagePack = {
       ],
       uniHeadline: 'Convex state interpolation, single hidden state, and parameter efficiency.',
       uni: [
-        'GRU merges cell and hidden states and couples forget/input decisions into a convex combination h_t = z_t*h_{t-1} + (1 - z_t)*h_tilde.',
-        'Update gate z_t near 1 creates an identity Jacobian shortcut across time, while reset gate r_t decouples short-term spikes from long-term history.',
+        'GRU merges cell and hidden states and couples forget/input decisions into a convex combination h_t = (1 - z_t)*h_{t-1} + z_t*h_tilde.',
+        'When update gate z_t is near 0 (retention 1 - z_t near 1), the old state copies forward with an identity Jacobian shortcut across time, while reset gate r_t decouples short-term spikes from long-term history.',
         'Three gate matrices cut parameters and matmuls by 25% versus LSTM, aiding small-dataset generalization, though lacking an independent output gate slightly reduces strict counting expressivity.',
         'An agile default for compact time-series forecasting and streaming audio front-ends.',
       ],

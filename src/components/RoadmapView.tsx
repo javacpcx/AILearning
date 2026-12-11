@@ -39,7 +39,7 @@ const EDGES: Array<{ from: LayerId; to: LayerId; dashed?: boolean; label?: strin
 ]
 
 export function RoadmapView({ onSelectUnit, onFilterLayerInPoster }: RoadmapViewProps) {
-  const { locale, t, getUnitLocalized } = useI18n()
+  const { locale, t, extra, getUnitLocalized } = useI18n()
   const readyCount = CURRICULUM_UNITS.filter((u) => u.status === 'ready').length
 
   return (
@@ -144,7 +144,11 @@ export function RoadmapView({ onSelectUnit, onFilterLayerInPoster }: RoadmapView
                         fontWeight="600"
                         fill="#7c3aed"
                       >
-                        {edge.label}
+                        {edge.label === 'AE 異常偵測'
+                          ? extra.roadmapSvg.edgeAe
+                          : edge.label === 'GRPO 推理強化'
+                            ? extra.roadmapSvg.edgeGrpo
+                            : edge.label}
                       </text>
                     )}
                   </g>
@@ -197,7 +201,7 @@ export function RoadmapView({ onSelectUnit, onFilterLayerInPoster }: RoadmapView
                       fontWeight="700"
                       fill="#ffffff"
                     >
-                      Layer {layer.order} · {units.length} 單元
+                      Layer {layer.order} · {units.length} {extra.roadmapSvg.unitsSuffix}
                     </text>
                     <text
                       x={pos.x + pos.w - 10}
@@ -208,7 +212,7 @@ export function RoadmapView({ onSelectUnit, onFilterLayerInPoster }: RoadmapView
                       fill="#ffffff"
                       fillOpacity="0.92"
                     >
-                      {isComplete ? `✓ M${layer.milestone} 上線` : `M${layer.milestone}`}
+                      {isComplete ? `✓ M${layer.milestone} ${extra.roadmapSvg.liveSuffix}` : `M${layer.milestone}`}
                     </text>
                     <text
                       x={pos.x + 10}
@@ -229,7 +233,7 @@ export function RoadmapView({ onSelectUnit, onFilterLayerInPoster }: RoadmapView
                       fontSize="9.5"
                       fill="var(--text-secondary)"
                     >
-                      {layer.sixLayerMapping}
+                      {extra.roadmapSvg.layerMappings[layer.id]}
                     </text>
                   </g>
                 )

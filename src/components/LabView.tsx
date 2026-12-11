@@ -28,13 +28,18 @@ interface LabViewProps {
 }
 
 export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
-  const { locale, t, getUnitLocalized } = useI18n()
+  const { locale, t, extra, getUnitLocalized, getUnitDetail } = useI18n()
   const [showDerivations, setShowDerivations] = useState(true)
 
   const layer = getLayerById(unit.layerId)
   const loc = getUnitLocalized(unit.id)
+  const detail = locale === 'zh-TW' ? null : getUnitDetail(unit.id)
   const unitTitle = locale === 'zh-TW' ? unit.titleZh : (loc?.title ?? unit.titleEn)
   const unitSub = locale === 'zh-TW' ? unit.titleEn : unit.titleZh
+  const prosList = detail?.pros ?? unit.pros
+  const consList = detail?.cons ?? unit.cons
+  const useCasesList = detail?.useCases ?? unit.useCases
+  const crossLinkText = detail?.crossLinkNote ?? unit.crossLinkNote
   const currentIndex = CURRICULUM_UNITS.findIndex((u) => u.id === unit.id)
   const prevUnit = currentIndex > 0 ? CURRICULUM_UNITS[currentIndex - 1] : null
   const nextUnit =
@@ -71,8 +76,8 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
             {layer && (
               <p className="text-[11px] text-[var(--text-secondary)]">
                 Layer {layer.order}：{t.layers[layer.id].title}
-                {unit.sixLayerTag ? ` · ${unit.sixLayerTag}` : ''}
-                {unit.refImageTag ? ` · ${unit.refImageTag}` : ''}
+                {unit.sixLayerTag ? ` · ${extra.tagLabels[unit.sixLayerTag] ?? unit.sixLayerTag}` : ''}
+                {unit.refImageTag ? ` · ${extra.tagLabels[unit.refImageTag] ?? unit.refImageTag}` : ''}
               </p>
             )}
           </div>
@@ -159,7 +164,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
                 {t.lab.pros}
               </h4>
               <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside leading-relaxed">
-                {unit.pros.map((item, i) => (
+                {prosList.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
               </ul>
@@ -170,7 +175,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
                 {t.lab.cons}
               </h4>
               <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside leading-relaxed">
-                {unit.cons.map((item, i) => (
+                {consList.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
               </ul>
@@ -181,7 +186,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
                 {t.lab.useCases}
               </h4>
               <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside leading-relaxed">
-                {unit.useCases.map((item, i) => (
+                {useCasesList.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
               </ul>
@@ -200,10 +205,10 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
               {locale === 'zh-TW' ? unit.intuition : (loc ? `${loc.shortDesc} ${loc.hs[0]} ${loc.hs[1]}` : unit.intuition)}
             </p>
-            {unit.crossLinkNote && (
+            {crossLinkText && (
               <div className="mt-2 p-2.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-xs text-violet-700 dark:text-violet-300 flex items-start gap-2">
                 <Link2 className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{unit.crossLinkNote}</span>
+                <span>{crossLinkText}</span>
               </div>
             )}
           </div>
@@ -238,7 +243,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
                         <MathFormula latex={item.symbol} />
                       </div>
                       <div className="min-w-0 flex-1 text-[var(--text-secondary)] leading-relaxed break-words">
-                        {item.meaning}
+                        {detail?.symbolMeanings[idx] ?? item.meaning}
                       </div>
                     </div>
                   ))}
@@ -279,13 +284,13 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
                         <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-mono-code inline-flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
-                        {step.title}
+                        {detail?.derivationSteps[idx]?.title ?? step.title}
                       </div>
                       <div className="px-2 py-1.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)]/60 overflow-x-auto katex-compact">
                         <MathFormula latex={step.formula} display />
                       </div>
                       <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                        {step.note}
+                        {detail?.derivationSteps[idx]?.note ?? step.note}
                       </p>
                     </div>
                   ))}
@@ -304,6 +309,8 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
                 {unit.prerequisites.map((preId) => {
                   const pre = getUnitById(preId)
                   if (!pre) return null
+                  const preLoc = getUnitLocalized(preId)
+                  const preLabel = locale === 'zh-TW' ? pre.titleZh : (preLoc?.title ?? pre.titleEn)
                   return (
                     <button
                       key={preId}
@@ -314,7 +321,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
                       <span className="font-mono-code text-[10px] text-indigo-600 dark:text-indigo-400">
                         {pre.id}
                       </span>
-                      {pre.titleZh}
+                      {preLabel}
                     </button>
                   )
                 })}

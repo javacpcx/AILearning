@@ -1,14 +1,26 @@
 import { createContext, useContext } from 'react'
-import type { LanguagePack, Locale, LocalizedUnitContent } from './types'
+import type { ExtraUiStrings } from './extraUiStrings'
+import type {
+  DetailPack,
+  LanguagePack,
+  Locale,
+  LocalizedGlossaryEntry,
+  LocalizedUnitContent,
+  LocalizedUnitDetail,
+} from './types'
 import type { UiStrings } from './uiTranslations'
 
 export interface I18nContextValue {
   locale: Locale
   setLocale: (next: Locale) => void
   t: UiStrings
+  extra: ExtraUiStrings
   pack: LanguagePack | null
+  detailPack: DetailPack | null
   packLoading: boolean
   getUnitLocalized: (unitId: string) => LocalizedUnitContent | null
+  getUnitDetail: (unitId: string) => LocalizedUnitDetail | null
+  getGlossaryLocalized: (entryId: string) => LocalizedGlossaryEntry | null
 }
 
 export const I18nContext = createContext<I18nContextValue | null>(null)

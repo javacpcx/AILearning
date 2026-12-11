@@ -157,15 +157,15 @@ export const UNIVERSITY_VOICE_SCRIPTS_PART_2: Record<string, UniversityVoiceScri
   },
   '6.4': {
     headline: '凸組合狀態內插、單一隱狀態化簡與小樣本時序的偏差變異權衡',
-    mathFocusLatex: String.raw`\mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1 - \mathbf{z}_t) \odot \tilde{\mathbf{h}}_t`,
+    mathFocusLatex: String.raw`\mathbf{h}_t = (1 - \mathbf{z}_t) \odot \mathbf{h}_{t-1} + \mathbf{z}_t \odot \tilde{\mathbf{h}}_t`,
     segments: [
       {
         tag: '數學建模',
-        text: 'GRU 將 LSTM 的細胞狀態與隱藏狀態合而為一，並將獨立的遺忘門與輸入門耦合為單一更新門 z_t，使每步狀態更新嚴格成為舊狀態與候選新狀態的逐元素凸組合（係數和恆為 1）。',
+        text: 'GRU 將 LSTM 的細胞狀態與隱藏狀態合而為一，並將獨立的遺忘門與輸入門耦合為單一更新門 z_t，使每步狀態更新嚴格成為舊狀態 (1 - z_t) 與候選新狀態 z_t 的逐元素凸組合（係數和恆為 1）。',
       },
       {
         tag: '推導關鍵',
-        text: '當更新門 z_t 趨近 1 時，狀態直接複製跨越時間步，對角雅可比逼近單位矩陣以維持梯度；重置門 r_t 則控制計算候選狀態時要截斷多少歷史耦合，使模型能靈活捕捉短週期突變與長週期趨勢。',
+        text: '當更新門 z_t 趨近 0（即保留係數 1 - z_t 趨近 1）時，舊狀態直接複製跨越時間步，對角雅可比逼近單位矩陣以維持梯度；重置門 r_t 則控制計算候選狀態時要截斷多少歷史耦合，使模型能靈活捕捉短週期突變與長週期趨勢。',
       },
       {
         tag: '數值與複雜度',

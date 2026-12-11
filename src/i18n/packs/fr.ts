@@ -518,8 +518,8 @@ const pack: LanguagePack = {
       ],
       uniHeadline: 'Interpolation convexe d’état, état unique et efficacité paramétrique.',
       uni: [
-        'Fusionne état cellulaire et état caché et couple oubli/entrée en une combinaison convexe h_t = z_t*h_{t-1} + (1 - z_t)*h_tilde.',
-        'Une porte z_t proche de 1 crée un raccourci Jacobien identité dans le temps, tandis que r_t découple les pics brusques de l’historique.',
+        'Fusionne état cellulaire et état caché et couple oubli/entrée en une combinaison convexe h_t = (1 - z_t)*h_{t-1} + z_t*h_tilde.',
+        'Lorsque z_t est proche de 0 (rétention 1 - z_t proche de 1), l’ancien état est copié avec un raccourci Jacobien identité dans le temps, tandis que r_t découple les pics brusques de l’historique.',
         'Trois matrices réduisent paramètres et multiplications de 25 % face au LSTM, au prix d’une légère baisse d’expressivité sur les tâches de comptage strict.',
         'Choix agile et rentable pour séries temporelles compactes et frontaux audio.',
       ],

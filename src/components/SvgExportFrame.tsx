@@ -1,5 +1,6 @@
 import { Download, RotateCcw } from 'lucide-react'
 import { type ReactNode, useRef } from 'react'
+import { useI18n } from '../i18n/useI18n'
 
 interface SvgExportFrameProps {
   title: string
@@ -20,6 +21,7 @@ export function SvgExportFrame({
   footer,
   children,
 }: SvgExportFrameProps) {
+  const { extra } = useI18n()
   const svgRef = useRef<SVGSVGElement | null>(null)
 
   const handleExportSvg = () => {
@@ -82,20 +84,20 @@ export function SvgExportFrame({
               type="button"
               onClick={onReset}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-indigo-400 transition-colors cursor-pointer"
-              title="重設初始狀態"
+              title={extra.svgFrame.resetTitle}
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              重設
+              {extra.svgFrame.reset}
             </button>
           )}
           <button
             type="button"
             onClick={handleExportSvg}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors cursor-pointer shadow-xs"
-            title="匯出純向量 SVG 圖檔"
+            title={extra.svgFrame.exportTitle}
           >
             <Download className="w-3.5 h-3.5" />
-            匯出 SVG
+            {extra.svgFrame.exportSvg}
           </button>
         </div>
       </div>

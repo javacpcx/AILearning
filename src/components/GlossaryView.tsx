@@ -24,7 +24,7 @@ const CAT_COLORS: Record<GlossaryCategory, string> = {
 }
 
 export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
-  const { locale, t, getUnitLocalized } = useI18n()
+  const { locale, t, extra, getUnitLocalized, getGlossaryLocalized } = useI18n()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<GlossaryCategory | 'ALL'>('ALL')
   const [letter, setLetter] = useState<string>('ALL')
@@ -49,12 +49,14 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
       if (category !== 'ALL' && entry.category !== category) return false
       if (letter !== 'ALL' && entry.termEn[0].toUpperCase() !== letter) return false
       if (q) {
-        const hay = `${entry.termZh} ${entry.termEn} ${entry.abbr ?? ''} ${entry.summary} ${entry.detail ?? ''} ${entry.category}`.toLowerCase()
+        const gLoc = getGlossaryLocalized(entry.id)
+        const catLabel = extra.glossaryCategories[entry.category] ?? entry.category
+        const hay = `${entry.termZh} ${entry.termEn} ${gLoc?.term ?? ''} ${entry.abbr ?? ''} ${entry.summary} ${gLoc?.summary ?? ''} ${entry.detail ?? ''} ${gLoc?.detail ?? ''} ${entry.category} ${catLabel}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
     })
-  }, [query, category, letter])
+  }, [query, category, letter, extra.glossaryCategories, getGlossaryLocalized])
 
   const jumpToTerm = (targetId: string) => {
     // Clear filters if target is currently hidden
@@ -103,7 +105,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                 type="button"
                 onClick={() => setQuery('')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                aria-label="清除搜尋"
+                aria-label={extra.clearSearch}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -143,7 +145,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                   className="w-2 h-2 rounded-full"
                   style={{ backgroundColor: active ? '#fff' : CAT_COLORS[cat] }}
                 />
-                {cat} ({count})
+                {extra.glossaryCategories[cat] ?? cat} ({count})
               </button>
             )
           })}
@@ -212,6 +214,12 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
           {filtered.map((entry) => {
             const catColor = CAT_COLORS[entry.category]
             const isHighlighted = highlightedId === entry.id
+            const gLoc = locale === 'zh-TW' ? null : getGlossaryLocalized(entry.id)
+            const primaryTerm = locale === 'zh-TW' ? entry.termZh : (gLoc?.term ?? entry.termEn)
+            const subTerm = locale === 'zh-TW' ? entry.termEn : (locale === 'en' ? entry.termZh : entry.termEn)
+            const summaryText = gLoc?.summary ?? entry.summary
+            const detailText = gLoc?.detail ?? entry.detail
+            const catLabel = extra.glossaryCategories[entry.category] ?? entry.category
             return (
               <article
                 key={entry.id}
@@ -228,7 +236,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-bold text-base text-[var(--text-primary)] break-words">
-                          {entry.termZh}
+                          {primaryTerm}
                         </h3>
                         {entry.abbr && (
                           <span
@@ -240,7 +248,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                         )}
                       </div>
                       <div className="text-xs font-mono-code text-[var(--text-secondary)] mt-0.5 break-words">
-                        {entry.termEn}
+                        {subTerm}
                       </div>
                     </div>
                     <span
@@ -251,17 +259,17 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                         backgroundColor: `${catColor}12`,
                       }}
                     >
-                      {entry.category}
+                      {catLabel}
                     </span>
                   </div>
 
                   {/* Summary + Detail */}
                   <p className="text-xs sm:text-sm font-medium text-[var(--text-primary)] leading-relaxed">
-                    {entry.summary}
+                    {summaryText}
                   </p>
-                  {entry.detail && (
+                  {detailText && (
                     <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                      {entry.detail}
+                      {detailText}
                     </p>
                   )}
 
@@ -285,6 +293,8 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                       {entry.relatedTerms.map((rid) => {
                         const target = entryMap.get(rid)
                         if (!target) return null
+                        const tLoc = locale === 'zh-TW' ? null : getGlossaryLocalized(rid)
+                        const tLabel = locale === 'zh-TW' ? target.termZh : (tLoc?.term ?? target.termEn)
                         return (
                           <button
                             key={rid}
@@ -292,7 +302,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                             onClick={() => jumpToTerm(rid)}
                             className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--bg-surface-alt)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
                           >
-                            {target.termZh}
+                            {tLabel}
                           </button>
                         )
                       })}

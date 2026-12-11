@@ -36,3 +36,23 @@ export interface LocalizedUnitContent {
 export interface LanguagePack {
   units: Record<string, LocalizedUnitContent>
 }
+
+export interface LocalizedUnitDetail {
+  pros: string[]
+  cons: string[]
+  useCases: string[]
+  symbolMeanings: string[]
+  derivationSteps: Array<{ title: string; note: string }>
+  crossLinkNote?: string
+}
+
+export interface LocalizedGlossaryEntry {
+  term: string
+  summary: string
+  detail?: string
+}
+
+export interface DetailPack {
+  units: Record<string, LocalizedUnitDetail>
+  glossary: Record<string, LocalizedGlossaryEntry>
+}

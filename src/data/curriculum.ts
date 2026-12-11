@@ -889,11 +889,11 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     shortDesc: '透過共變異數矩陣特徵分解，找出投影變異數最大的正交主軸進行線性壓縮降維。',
     intuition: '想像手拿一盞燈從不同角度照射點雲：旋轉投影直線時，某些角度點會擠成一團（資訊全毀），唯有對準資料延伸最長的「第一主成分 PC1」，投影後的影子變異數最大、正交重建誤差紅線總平方最小！',
     formulaLatex: String.raw`\Sigma \mathbf{v} = \lambda \mathbf{v},\quad f(\mathbf{x}) = \mathbf{v}^T(\mathbf{x}-\bar{\mathbf{x}})`,
-    secondaryFormulaLatex: String.raw`\Sigma = \frac{1}{n}\sum_{i=1}^n (\mathbf{x}_i-\bar{\mathbf{x}})(\mathbf{x}_i-\bar{\mathbf{x}})^T,\quad \text{EVR}_1 = \frac{\lambda_1}{\lambda_1+\lambda_2}`,
+    secondaryFormulaLatex: String.raw`\Sigma = \frac{1}{n}\sum_{i=1}^n (\mathbf{x}_i-\bar{\mathbf{x}})(\mathbf{x}_i-\bar{\mathbf{x}})^T,\quad \text{EVR}_1 = \frac{\lambda_1}{\sum_{j=1}^{d}\lambda_j}`,
     symbols: [
       { symbol: String.raw`\Sigma`, meaning: '資料中心化後的共變異數矩陣（對稱半正定矩陣）' },
       { symbol: String.raw`\mathbf{v}_1, \mathbf{v}_2`, meaning: '互相正交的特徵向量，分別為第一主成分（PC1）與第二主成分（PC2）方向' },
-      { symbol: String.raw`\lambda_1, \lambda_2`, meaning: '對應特徵值，數值正好等於資料投影至該軸後的變異數' },
+      { symbol: String.raw`\lambda_1, \dots, \lambda_d`, meaning: '對應特徵值，數值正好等於資料投影至各主軸後的變異數（2D 模擬器中 d = 2）' },
       { symbol: String.raw`\text{EVR}`, meaning: '解釋變異比（Explained Variance Ratio），衡量降維後保留了幾成原始資訊' },
     ],
     derivationSteps: [
@@ -1186,19 +1186,19 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     titleEn: 'Convolutional Neural Network',
     shortDesc: '以共享權重小濾波器滑動掃描 2D 像素矩陣，萃取邊緣、紋理到高階物體語義特徵圖。',
     intuition: '像拿著同一塊 3×3 局部特徵偵測模板在整張圖片上逐格滑動做內積——不管垂直邊緣出現在左上還是右下，都用同一組共享權重瞬間點亮輸出特徵圖（Feature Map）！',
-    formulaLatex: String.raw`(I * K)[i,j] = \text{ReLU}\!\left(\sum_{m=0}^{k-1}\sum_{n=0}^{k-1} I[i+m, j+n]\, K[m,n]\right)`,
+    formulaLatex: String.raw`(I \star K)[i,j] = \sum_{m=0}^{k-1}\sum_{n=0}^{k-1} I[i+m, j+n]\, K[m,n] + b,\quad Y = \text{ReLU}(I \star K)`,
     secondaryFormulaLatex: String.raw`O = \left\lfloor\frac{W - K + 2P}{S}\right\rfloor + 1`,
     symbols: [
       { symbol: String.raw`I`, meaning: '輸入影像或前一層特徵圖（本實驗室為可手繪 5×5 像素矩陣）' },
-      { symbol: String.raw`K`, meaning: '共享權重的 3×3 卷積核（如垂直邊緣偵測器 [1, 0, -1]）' },
+      { symbol: String.raw`K, b`, meaning: '共享權重的 3×3 卷積核（如垂直邊緣偵測器 [1, 0, -1]）與偏置項 b' },
       { symbol: String.raw`S, P`, meaning: '滑動步幅（Stride）與邊緣補零（Padding），決定輸出特徵圖尺寸 O' },
-      { symbol: String.raw`\text{ReLU}`, meaning: '濾除負回應，僅保留與濾波器樣式高度吻合的正特徵亮點' },
+      { symbol: String.raw`\text{ReLU}`, meaning: '線性互相關（Cross-Correlation）加上偏置後再套用 ReLU，濾除負回應保留正特徵亮點' },
     ],
     derivationSteps: [
       {
-        title: '局部感受野（Receptive Field）逐元素乘加',
-        formula: String.raw`z_{i,j} = \sum_{m=0}^2\sum_{n=0}^2 I[i+m, j+n]\cdot K[m,n]`,
-        note: '每次滑窗只計算 9 次乘法並加總，完全保留像素之間的二維空間鄰近關係。',
+        title: '局部感受野（Receptive Field）離散互相關乘加',
+        formula: String.raw`z_{i,j} = \sum_{m=0}^2\sum_{n=0}^2 I[i+m, j+n]\cdot K[m,n] + b`,
+        note: '深度學習框架實作多為免翻轉核的離散互相關（Cross-Correlation）；每次滑窗只做 9 次乘加再經 ReLU，完整保留像素二維空間鄰近關係。',
       },
       {
         title: '權重共享達成平移等變性（Translation Equivariance）',
@@ -1230,7 +1230,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     shortDesc: '在時間軸展開共享權重單元，將前一步隱藏狀態持續遞迴傳給下一步以建模序列資料。',
     intuition: '像逐字閱讀句子：每個時間步讀入新字 xₜ，同時參考上一刻腦海裡的記憶摘要 hₜ₋₁，經過同一組共享權重與 tanh 壓縮成新的記憶 hₜ 往下傳遞；但若迴圈權重 Wₕₕ 太小，幾步前讀過的線索很快就會在記憶中消散！',
     formulaLatex: String.raw`h_t = \tanh\!\left(W_{hh} h_{t-1} + W_{xh} x_t + b_h\right)`,
-    secondaryFormulaLatex: String.raw`\frac{\partial h_T}{\partial h_1} = \prod_{t=2}^{T} \big(1 - h_t^2\big)\,W_{hh}`,
+    secondaryFormulaLatex: String.raw`\frac{\partial h_T}{\partial h_1} = \prod_{t=2}^{T} \mathrm{diag}\!\big(1 - h_t^2\big)\,W_{hh}`,
     symbols: [
       { symbol: String.raw`x_t`, meaning: '第 t 個時間步的輸入訊號（詞向量、股價、語音幀等）' },
       { symbol: String.raw`h_t`, meaning: '第 t 步的隱藏記憶狀態，壓縮了從 t=1 到 t 的所有歷史資訊' },
@@ -2113,11 +2113,11 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     shortDesc: '專為非歐幾里得圖結構設計，透過鄰居節點訊息傳遞（Message Passing）與圖注意力動態聚合表徵。',
     intuition: '真實世界充滿無法排成整齊像素方格的關係網（分子化學鍵、金融金流、社群好友）：GNN 讓每個節點每一輪都向相鄰好友「打聽情報並加權匯總」，走過 K 輪就能融合整個 K 跳鄰域的結構語境！',
     formulaLatex: String.raw`\mathbf{h}_v^{(l+1)} = \sigma\!\left(\sum_{u \in \mathcal{N}(v)\cup\{v\}} \alpha_{vu}\, W^{(l)}\mathbf{h}_u^{(l)}\right)`,
-    secondaryFormulaLatex: String.raw`\text{GCN: }\alpha_{vu}=\frac{1}{\sqrt{\deg(v)\deg(u)}} \quad|\quad \text{GAT: }\alpha_{vu}=\text{softmax}_u\big(\text{LeakyReLU}(\mathbf{a}^T[W\mathbf{h}_v \| W\mathbf{h}_u])\big)`,
+    secondaryFormulaLatex: String.raw`\text{GCN: }\alpha_{vu}=\frac{1}{\sqrt{\tilde{d}_v \tilde{d}_u}}\;(\tilde{d}_v=\deg(v)+1) \quad|\quad \text{GAT: }\alpha_{vu}=\text{softmax}_u\big(\text{LeakyReLU}(\mathbf{a}^T[W\mathbf{h}_v \| W\mathbf{h}_u])\big)`,
     symbols: [
       { symbol: String.raw`\mathcal{N}(v)`, meaning: '圖中與節點 v 透過邊直接相連的鄰居節點集合' },
       { symbol: String.raw`\mathbf{h}_v^{(l)}`, meaning: '第 l 層訊息傳遞後節點 v 的特徵向量表徵' },
-      { symbol: String.raw`\alpha_{vu}`, meaning: '邊聚合權重：GCN 依節點度數固定正規化；GAT 則以注意力動態分配鄰居重要度' },
+      { symbol: String.raw`\alpha_{vu}, \tilde{d}_v`, meaning: '邊聚合權重：GCN 依含自環度數 d̃ᵥ = deg(v)+1 固定正規化；GAT 則以注意力動態分配鄰居重要度' },
       { symbol: String.raw`\text{Over-smoothing}`, meaning: '過度平滑：若疊太多層（過多跳數），所有節點特徵會趨同平均失去辨識度' },
     ],
     derivationSteps: [
@@ -2194,10 +2194,10 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     titleEn: 'Quantization (INT4), Distillation & Speculative Decoding',
     shortDesc: '大模型落地省錢加速三大利器：低位元權重量化（INT4/GGUF）、知識蒸餾與無損推測解碼草稿驗證。',
     intuition: '700 億參數模型用 FP16 需要 140GB 昂貴顯存，透過 INT4 量化把每個浮點數歸類到 16 個整數刻度，顯存直接砍成 1/4（筆電就能跑！）而精度幾乎不掉；推測解碼則派一位打字飛快的小實習生（Draft Model）先草擬 5 個字，大教授一次掃描批改驗收，實現 2–3× 完全無損加速！',
-    formulaLatex: String.raw`q = \text{clip}\!\left(\text{round}\!\left(\frac{w}{s}\right),\, -2^{b-1},\, 2^{b-1}-1\right),\quad \hat{w} = s \cdot q`,
+    formulaLatex: String.raw`q = \text{clip}\!\left(\text{round}\!\left(\frac{w}{s}\right),\, -q_{\max},\, q_{\max}\right),\quad q_{\max}=2^{b-1}-1,\quad \hat{w} = s \cdot q`,
     secondaryFormulaLatex: String.raw`\text{Speculative Acceptance: } \min\!\left(1,\, \frac{p_{\text{target}}(x)}{p_{\text{draft}}(x)}\right) \implies \text{嚴格保證分佈 100\% 無損}`,
     symbols: [
-      { symbol: String.raw`b`, meaning: '量化位元寬度（FP16 = 16 bit → INT8 = 8 bit → INT4 = 4 bit，顯存線性壓縮）' },
+      { symbol: String.raw`b, q_{\max}`, meaning: '量化位元寬度（FP16 → INT8 → INT4）；對稱量化取 [-q_max, q_max]（模擬器採用），非對稱二補數可至 [-2^(b-1), 2^(b-1)-1]' },
       { symbol: String.raw`s`, meaning: '縮放因子（Scale），將連續權重區間 [-max|w|, +max|w|] 均勻映射到整數格點' },
       { symbol: String.raw`p_{\text{draft}}, p_{\text{target}}`, meaning: '高速小草稿模型與高精度大目標模型各自輸出的下一個字機率' },
       { symbol: String.raw`\text{SNR / MSE}`, meaning: '量化誤差指標：INT4 通常極低，但壓至 INT2 時分桶過粗會導致模型胡言亂語' },
@@ -2251,7 +2251,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
       },
       {
         title: '遍歷決策閾值 τ 描繪完整 ROC 曲線',
-        formula: String.raw`\tau \downarrow \implies \text{抓出更多正類 (TPR↑) 但誤報增加 (FPR↑)}`,
+        formula: String.raw`\tau \downarrow \implies \text{TPR}\uparrow\;,\;\text{FPR}\uparrow`,
         note: '面對 1% 盜刷或癌症篩檢等極度不平衡資料，光看 Accuracy 會產生 99% 假象，必須改用 ROC-AUC 與 PR-AUC！',
       },
       {

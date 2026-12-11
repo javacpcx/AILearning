@@ -518,8 +518,8 @@ const pack: LanguagePack = {
       ],
       uniHeadline: 'Konvexe Zustandsinterpolation, vereinter Zustand und Parametereffizienz.',
       uni: [
-        'Vereint Zell- und verborgenen Zustand und koppelt Vergessen/Schreiben zur konvexen Kombination h_t = z_t*h_{t-1} + (1 - z_t)*h_tilde.',
-        'Update-Tor z_t nahe 1 bildet eine Identitätsabkürzung für Gradienten, während Reset-Tor r_t abrupte Spitzen von alter Historie entkoppelt.',
+        'Vereint Zell- und verborgenen Zustand und koppelt Vergessen/Schreiben zur konvexen Kombination h_t = (1 - z_t)*h_{t-1} + z_t*h_tilde.',
+        'Ist das Update-Tor z_t nahe 0 (Erhalt 1 - z_t nahe 1), bildet der alte Zustand eine Identitätsabkürzung für Gradienten, während Reset-Tor r_t abrupte Spitzen von alter Historie entkoppelt.',
         'Drei Matrizen sparen 25 % Parameter und Rechenaufwand gegenüber LSTM, bieten ohne eigenes Ausgabetor jedoch etwas geringere Zähl-Ausdruckskraft.',
         'Preis-Leistungs-Sieger für kompakte Zeitreihen und Audio-Frontends.',
       ],

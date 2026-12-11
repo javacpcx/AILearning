@@ -19,7 +19,7 @@ export function PosterGridView({
   onLayerFilterChange,
   onSelectUnit,
 }: PosterGridViewProps) {
-  const { locale, t, getUnitLocalized } = useI18n()
+  const { locale, t, extra, getUnitLocalized } = useI18n()
   const [preset, setPreset] = useState<QuickPreset>('ALL')
   const [query, setQuery] = useState('')
 
@@ -219,12 +219,12 @@ export function PosterGridView({
                   <div className="flex flex-wrap gap-1">
                     {unit.sixLayerTag && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-medium">
-                        {unit.sixLayerTag.split('｜')[0]}
+                        {extra.tagShortLabels[unit.sixLayerTag] ?? unit.sixLayerTag.split('｜')[0]}
                       </span>
                     )}
                     {unit.refImageTag && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/12 text-amber-700 dark:text-amber-300 font-medium">
-                        {unit.refImageTag.split('｜')[0]}
+                        {extra.tagShortLabels[unit.refImageTag] ?? unit.refImageTag.split('｜')[0]}
                       </span>
                     )}
                   </div>
