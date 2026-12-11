@@ -6,6 +6,7 @@ import {
   GLOSSARY_ENTRIES,
   type GlossaryCategory,
 } from '../data/glossary'
+import { useI18n } from '../i18n/useI18n'
 import { MathFormula } from './MathFormula'
 
 interface GlossaryViewProps {
@@ -23,6 +24,7 @@ const CAT_COLORS: Record<GlossaryCategory, string> = {
 }
 
 export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
+  const { locale, t, getUnitLocalized } = useI18n()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<GlossaryCategory | 'ALL'>('ALL')
   const [letter, setLetter] = useState<string>('ALL')
@@ -78,11 +80,11 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] flex items-center gap-2">
-              <BookMarked className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-              AI 專有名詞互動字典（Glossary &amp; Knowledge Links）
+              <BookMarked className="w-6 h-6 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              {t.glossary.title}
             </h1>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-              收錄 <strong>{GLOSSARY_ENTRIES.length}</strong> 個核心中英文 AI 專有名詞與 2025–2026 前沿術語（涵蓋多模態、Flow Matching、GRPO、FlashAttention、SHAP 等）；點擊關聯詞條可交叉跳轉，點擊實驗室標籤可一鍵啟動對應向量模擬器！
+              {t.glossary.subtitle} ({GLOSSARY_ENTRIES.length})
             </p>
           </div>
 
@@ -93,7 +95,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜尋中英文術語、縮寫（如 RoPE、過擬合、RAG）..."
+              placeholder={t.glossary.searchPlaceholder}
               className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-indigo-500"
             />
             {query && (
@@ -120,7 +122,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                 : 'bg-[var(--bg-surface-alt)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            全部分類 ({GLOSSARY_ENTRIES.length})
+            {t.glossary.allCategories} ({GLOSSARY_ENTRIES.length})
           </button>
           {GLOSSARY_CATEGORIES.map((cat) => {
             const count = GLOSSARY_ENTRIES.filter((e) => e.category === cat).length
@@ -149,7 +151,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
 
         {/* A-Z Quick Index */}
         <div className="flex flex-wrap items-center gap-1 text-[11px] font-mono-code">
-          <span className="text-[var(--text-secondary)] mr-1 font-sans">首字母：</span>
+          <span className="text-[var(--text-secondary)] mr-1 font-sans">{t.glossary.initialLabel}</span>
           <button
             type="button"
             onClick={() => setLetter('ALL')}
@@ -181,7 +183,9 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
       {/* Results count */}
       <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] px-1">
         <span>
-          符合條件：<strong className="text-[var(--text-primary)]">{filtered.length}</strong> 個專有名詞
+          {t.glossary.matchedPrefix}{' '}
+          <strong className="text-[var(--text-primary)]">{filtered.length}</strong>{' '}
+          {t.glossary.matchedSuffix}
         </span>
         {(query || category !== 'ALL' || letter !== 'ALL') && (
           <button
@@ -193,7 +197,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
             }}
             className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
           >
-            重設所有篩選
+            {t.glossary.resetFilters}
           </button>
         )}
       </div>
@@ -201,7 +205,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
       {/* Glossary Cards Grid */}
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
-          找不到符合「{query}」的專有名詞，請嘗試其他中英文關鍵字或重設篩選條件。
+          {t.glossary.noResult}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -276,7 +280,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[var(--text-secondary)]">
                         <Link2 className="w-3 h-3" />
-                        關聯詞條：
+                        {t.glossary.relatedTerms}
                       </span>
                       {entry.relatedTerms.map((rid) => {
                         const target = entryMap.get(rid)
@@ -300,11 +304,13 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-indigo-600 dark:text-indigo-400">
                         <FlaskConical className="w-3 h-3" />
-                        直達實驗室：
+                        {t.glossary.jumpToLab}
                       </span>
                       {entry.relatedUnits.map((uid) => {
                         const unit = getUnitById(uid)
                         if (!unit) return null
+                        const uLoc = getUnitLocalized(uid)
+                        const uLabel = locale === 'zh-TW' ? unit.titleZh : (uLoc?.title ?? unit.titleEn)
                         return (
                           <button
                             key={uid}
@@ -313,7 +319,7 @@ export function GlossaryView({ onSelectUnit }: GlossaryViewProps) {
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/10 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white transition-colors cursor-pointer"
                           >
                             <span className="font-mono-code text-[10px]">{unit.id}</span>
-                            {unit.titleZh}
+                            {uLabel}
                             <ArrowUpRight className="w-3 h-3" />
                           </button>
                         )

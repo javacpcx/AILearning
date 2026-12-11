@@ -1,5 +1,7 @@
 import { getUniversityVoiceScript } from '../data/universityVoiceScripts'
 import { getVoiceScript } from '../data/voiceScripts'
+import { getLocaleMeta, type Locale, type LocalizedUnitContent } from '../i18n/types'
+import { UI_STRINGS } from '../i18n/uiTranslations'
 import type { CurriculumUnit, ViewMode } from '../types/curriculum'
 
 export type AiProvider = 'gemini' | 'openai' | 'custom'
@@ -69,63 +71,102 @@ export function clearAiConfig(): void {
   window.localStorage.removeItem(STORAGE_KEY)
 }
 
-export function buildTutorSystemPrompt(unit: CurriculumUnit | null, view: ViewMode): string {
+export function buildTutorSystemPrompt(
+  unit: CurriculumUnit | null,
+  view: ViewMode,
+  locale: Locale = 'zh-TW',
+): string {
+  const langMeta = getLocaleMeta(locale)
   const baseRole = [
-    '你是「AI 知識向量圖互動學程」的專屬 AI 學習助教。',
-    '請一律使用親切、清楚的繁體中文回答，善用生活比喻讓高中生與大學初學者一聽就懂。',
-    '若需要寫數學公式，行內請用 $...$，獨立公式塊請用 $$...$$，並用白話解釋每個符號的意思。',
-    '回答保持條理分明、簡潔有力（約 150–350 字為佳，除非學生要求深入推導）。',
+    `You are the dedicated AI Study Tutor for the Interactive Vector AI Curriculum.`,
+    `ALWAYS reply strictly in ${langMeta.speechNameEn} (${langMeta.nativeName}).`,
+    'Adapt depth to the learner: use vivid everyday analogies for high-school intuition, or clear formal derivations, numerical stability, and complexity for university-level math questions.',
+    'Format inline math with $...$ and display equations with $$...$$. Keep answers well-structured and concise.',
   ].join('\n')
 
   if (!unit || view !== 'lab') {
-    return `${baseRole}\n\n目前學生位於學程的「${
-      view === 'roadmap'
-        ? '10 層知識路線圖'
-        : view === 'poster'
-          ? '海報卡片牆'
-          : view === 'glossary'
-            ? '專有名詞字典'
-            : '關於作者頁'
-    }」，涵蓋 Layer 0 數學基礎到 Layer 9 前沿多模態、GRPO、GNN、Flow Matching/Mamba、量化與 SHAP 等 51 個 AI 單元。`
+    return `${baseRole}\n\nThe learner is currently browsing the "${view}" tab of the 10-layer, 51-unit AI curriculum (Math, Classic ML, Trees, Clustering, PCA/t-SNE/IF, Neural Nets, CNN/RNN/LSTM/GAN/Diffusion, Transformer/LLM/RAG, RL, and Frontier AI: ViT/CLIP, GRPO, GNN, Flow Matching/Mamba, Quantization, SHAP).`
   }
 
   const script = getVoiceScript(unit)
   const uniScript = getUniversityVoiceScript(unit)
-  const symbolText = unit.symbols.map((s) => `${s.symbol}：${s.meaning}`).join('；')
+  const symbolText = unit.symbols.map((s) => `${s.symbol}: ${s.meaning}`).join('; ')
   return [
     baseRole,
     '',
-    `【學生目前正在學習的單元】單元 ${unit.id}：${unit.titleZh}（${unit.titleEn}）`,
-    `【核心公式】$${unit.formulaLatex}$`,
-    `【進階數學關鍵式】$${uniScript.mathFocusLatex}$`,
-    `【符號說明】${symbolText}`,
-    `【白話直覺】${unit.intuition}`,
-    `【高中生比喻摘要】${script.headline}。${script.segments[0]?.text ?? ''}`,
-    `【大學數學重點】${uniScript.headline}。${uniScript.segments.map((s) => `${s.tag}：${s.text}`).join(' ')}`,
-    `【優點】${unit.pros.join('、')}`,
-    `【限制】${unit.cons.join('、')}`,
-    `【常見應用】${unit.useCases.join('、')}`,
-    '請依學生提問深度自動切換語氣：要求白話時用高中生聽得懂的生活比喻；要求大學／進階數學時務實清晰講解建模、推導、數值穩定性與複雜度。',
+    `[Current Active Unit] Unit ${unit.id}: ${unit.titleEn} (${unit.titleZh})`,
+    `[Core Formula] $${unit.formulaLatex}$`,
+    `[University Math Focus] $${uniScript.mathFocusLatex}$`,
+    `[Symbols] ${symbolText}`,
+    `[Intuition] ${unit.intuition}`,
+    `[HS Analogy] ${script.headline}`,
+    `[University Highlights] ${uniScript.headline}`,
+    `[Pros] ${unit.pros.join(', ')}`,
+    `[Cons] ${unit.cons.join(', ')}`,
+    `[Use Cases] ${unit.useCases.join(', ')}`,
+    `Remember: answer strictly in ${langMeta.speechNameEn} (${langMeta.nativeName}).`,
   ].join('\n')
 }
 
-export function buildOfflineQuickAnswer(question: string, unit: CurriculumUnit | null): string {
-  if (!unit) {
-    return '目前尚未設定 AI API 金鑰，無法進行自由問答。\n\n請點擊上方「⚙️ API 設定」，貼入免費的 **Google Gemini API Key**（或 OpenAI / 自訂相容端點）即可立即啟用即時 AI 助教！'
-  }
+export function buildOfflineQuickAnswer(
+  question: string,
+  unit: CurriculumUnit | null,
+  locale: Locale = 'zh-TW',
+  localized: LocalizedUnitContent | null = null,
+): string {
+  const t = UI_STRINGS[locale]
+  if (!unit) return t.tutor.offlineNoUnit
+
   const script = getVoiceScript(unit)
   const uniScript = getUniversityVoiceScript(unit)
-  if (question.includes('大學') || question.includes('推導') || question.includes('複雜度')) {
-    return `**單元 ${unit.id} ${unit.titleZh}（大學數學進階解析）：**\n$$${uniScript.mathFocusLatex}$$\n${uniScript.segments.map((s) => `**${s.tag}：** ${s.text}`).join('\n\n')}\n\n（💡 這是離線內建大學進階導讀；填入上方免費 Gemini API Key 即可針對任何推導步驟無限追問！）`
+  const lowerQ = question.toLowerCase()
+  const wantsUni =
+    lowerQ.includes('大學') ||
+    lowerQ.includes('推導') ||
+    lowerQ.includes('複雜度') ||
+    lowerQ.includes('university') ||
+    lowerQ.includes('derivation') ||
+    lowerQ.includes('complexity') ||
+    lowerQ.includes('大学') ||
+    lowerQ.includes('導出') ||
+    lowerQ.includes('université') ||
+    lowerQ.includes('dérivation') ||
+    lowerQ.includes('uni') ||
+    lowerQ.includes('herleitung') ||
+    lowerQ.includes('대학') ||
+    lowerQ.includes('유도')
+
+  if (wantsUni) {
+    const title = locale === 'zh-TW' ? unit.titleZh : (localized?.title ?? unit.titleEn)
+    const segs =
+      locale !== 'zh-TW' && localized
+        ? localized.uni.map((txt, i) => `**${t.voice.uniTags[i]}:** ${txt}`).join('\n\n')
+        : uniScript.segments.map((s) => `**${s.tag}：** ${s.text}`).join('\n\n')
+    return `**${t.lab.unitPrefix} ${unit.id} ${title} (${t.voice.uniLabel}):**\n$$${uniScript.mathFocusLatex}$$\n${segs}\n\n${t.tutor.offlineTip}`
   }
-  if (question.includes('符號') || question.includes('公式')) {
-    const syms = unit.symbols.map((s) => `- $${s.symbol}$：${s.meaning}`).join('\n')
-    return `**單元 ${unit.id} ${unit.titleZh} 核心公式：**\n$$${unit.formulaLatex}$$\n**符號白話對照：**\n${syms}\n\n（💡 這是離線內建速查；填入上方免費 Gemini API Key 後即可針對任意細節無限追問！）`
+
+  const wantsSymbols =
+    lowerQ.includes('符號') ||
+    lowerQ.includes('公式') ||
+    lowerQ.includes('symbol') ||
+    lowerQ.includes('formula') ||
+    lowerQ.includes('記号') ||
+    lowerQ.includes('symbole') ||
+    lowerQ.includes('formel') ||
+    lowerQ.includes('기호')
+
+  if (wantsSymbols) {
+    const title = locale === 'zh-TW' ? unit.titleZh : (localized?.title ?? unit.titleEn)
+    const syms = unit.symbols.map((s) => `- $${s.symbol}$: ${s.meaning}`).join('\n')
+    return `**${t.lab.unitPrefix} ${unit.id} ${title}:**\n$$${unit.formulaLatex}$$\n${syms}\n\n${t.tutor.offlineTip}`
   }
-  if (question.includes('應用') || question.includes('真實世界')) {
-    return `**${unit.titleZh} 的真實世界應用：**\n${unit.useCases.map((u) => `- ${u}`).join('\n')}\n\n**主要優勢：** ${unit.pros.join('；')}\n\n（💡 填入上方 API Key 即可讓 AI 助教為您舉出更多客製化案例！）`
-  }
-  return `**用高中生聽得懂的方式介紹「${unit.titleZh}」：**\n\n${script.segments.map((s) => `**${s.tag}：** ${s.text}`).join('\n\n')}\n\n（💡 目前為離線教材導讀模式；點擊上方「⚙️ API 設定」輸入您的 Gemini / OpenAI API Key 即可解鎖自由追問與出題互動！）`
+
+  const title = locale === 'zh-TW' ? unit.titleZh : (localized?.title ?? unit.titleEn)
+  const hsSegs =
+    locale !== 'zh-TW' && localized
+      ? localized.hs.map((txt, i) => `**${t.voice.hsTags[i]}:** ${txt}`).join('\n\n')
+      : script.segments.map((s) => `**${s.tag}：** ${s.text}`).join('\n\n')
+  return `**${title} (${t.voice.hsLabel}):**\n\n${hsSegs}\n\n${t.tutor.offlineTip}`
 }
 
 export async function callAiTutor(

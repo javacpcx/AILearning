@@ -3,6 +3,7 @@ import {
   ChevronUp,
   GraduationCap,
   Headphones,
+  Loader2,
   Pause,
   Play,
   RotateCcw,
@@ -14,6 +15,7 @@ import { useState } from 'react'
 import { getUniversityVoiceScript } from '../data/universityVoiceScripts'
 import { getVoiceScript } from '../data/voiceScripts'
 import { useSpeech } from '../hooks/useSpeech'
+import { useI18n } from '../i18n/useI18n'
 import type { CurriculumUnit } from '../types/curriculum'
 import { MathFormula } from './MathFormula'
 
@@ -33,16 +35,38 @@ function loadInitialLevel(): NarrationLevel {
 }
 
 export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
-  const speech = useSpeech()
+  const { locale, t, packLoading, getUnitLocalized } = useI18n()
+  const speech = useSpeech(locale)
   const [level, setLevel] = useState<NarrationLevel>(loadInitialLevel)
   const [expanded, setExpanded] = useState(false)
 
-  const hsScript = getVoiceScript(unit)
-  const uniScript = getUniversityVoiceScript(unit)
-  const activeScript = level === 'university' ? uniScript : hsScript
+  const zhHsScript = getVoiceScript(unit)
+  const zhUniScript = getUniversityVoiceScript(unit)
+  const localized = getUnitLocalized(unit.id)
+
   const isUni = level === 'university'
 
-  const rawSegments = activeScript.segments.map((s) => `${s.tag}。${s.text}`)
+  const activeHeadline =
+    locale !== 'zh-TW' && localized
+      ? isUni
+        ? localized.uniHeadline
+        : localized.hsHeadline
+      : isUni
+        ? zhUniScript.headline
+        : zhHsScript.headline
+
+  const activeSegments =
+    locale !== 'zh-TW' && localized
+      ? (isUni ? localized.uni : localized.hs).map((text, idx) => ({
+          tag: (isUni ? t.voice.uniTags : t.voice.hsTags)[idx],
+          text,
+        }))
+      : isUni
+        ? zhUniScript.segments
+        : zhHsScript.segments
+
+  const separator = locale === 'zh-TW' || locale === 'ja' ? '。' : '. '
+  const rawSegments = activeSegments.map((s) => `${s.tag}${separator}${s.text}`)
 
   const handleSwitchLevel = (next: NarrationLevel) => {
     if (next === level) return
@@ -68,13 +92,13 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
   }
 
   const activeSegment =
-    speech.activeIndex >= 0 && speech.activeIndex < activeScript.segments.length
-      ? activeScript.segments[speech.activeIndex]
+    speech.activeIndex >= 0 && speech.activeIndex < activeSegments.length
+      ? activeSegments[speech.activeIndex]
       : null
 
   return (
     <section
-      className={`rounded-xl border bg-[var(--bg-surface)] shadow-xs overflow-hidden transition-colors ${
+      className={`min-w-0 rounded-xl border bg-[var(--bg-surface)] shadow-xs overflow-hidden transition-colors ${
         isUni ? 'border-violet-500/35' : 'border-indigo-500/25'
       }`}
     >
@@ -89,7 +113,7 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
             type="button"
-            disabled={!speech.supported}
+            disabled={!speech.supported || packLoading}
             onClick={handlePrimaryPlay}
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs transition-all cursor-pointer disabled:opacity-40 ${
               speech.status === 'playing'
@@ -98,17 +122,11 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
                   ? 'bg-violet-600 hover:bg-violet-700 text-white'
                   : 'bg-indigo-600 hover:bg-indigo-700 text-white'
             }`}
-            title={
-              !speech.supported
-                ? '此瀏覽器不支援語音合成，可展開閱讀講稿'
-                : speech.status === 'playing'
-                  ? '暫停語音導讀'
-                  : isUni
-                    ? '播放大學數學進階語音教學'
-                    : '播放高中生白話語音教學'
-            }
+            title={isUni ? t.voice.uniLabel : t.voice.hsLabel}
           >
-            {speech.status === 'playing' ? (
+            {packLoading ? (
+              <Loader2 className="w-4.5 h-4.5 animate-spin" />
+            ) : speech.status === 'playing' ? (
               <Pause className="w-4.5 h-4.5 fill-current" />
             ) : (
               <Play className="w-4.5 h-4.5 fill-current ml-0.5" />
@@ -129,7 +147,7 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
                   }`}
                 >
                   <Headphones className="w-3 h-3" />
-                  高中白話版
+                  {t.voice.hsLabel}
                 </button>
                 <button
                   type="button"
@@ -141,30 +159,32 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
                   }`}
                 >
                   <GraduationCap className="w-3 h-3" />
-                  大學數學進階版
+                  {t.voice.uniLabel}
                 </button>
               </div>
 
-              {activeSegment ? (
+              {packLoading ? (
+                <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">
+                  {t.voice.loadingPack}
+                </span>
+              ) : activeSegment ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                   <Volume2 className="w-3 h-3 animate-pulse" />
-                  解說中 {speech.activeIndex + 1}/{activeScript.segments.length}｜{activeSegment.tag}
+                  {t.voice.speakingPrefix} {speech.activeIndex + 1}/{activeSegments.length}｜{activeSegment.tag}
                 </span>
               ) : (
                 <span className="text-[11px] text-[var(--text-secondary)]">
-                  {isUni
-                    ? '數學建模 · 關鍵推導 · 數值與複雜度 · 實務選型'
-                    : '生活比喻 · 核心原理 · 實驗室玩法 · 一句話總結'}
+                  {isUni ? t.voice.uniSub : t.voice.hsSub}
                 </span>
               )}
             </div>
             <p className="text-xs text-[var(--text-primary)] font-medium truncate mt-1">
-              {activeScript.headline}
+              {activeHeadline}
             </p>
           </div>
         </div>
 
-        {/* Controls: Stop, Replay, Speed, Voice picker, Transcript toggle */}
+        {/* Controls: Stop, Replay, Speed, Locale Voice picker, Transcript toggle */}
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto pt-1 sm:pt-0 border-t sm:border-t-0 border-[var(--border-subtle)]/50">
           {speech.status !== 'idle' && (
             <>
@@ -172,7 +192,7 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
                 type="button"
                 onClick={() => speech.speakSegments(rawSegments, 0)}
                 className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                title="從頭重播"
+                title={t.voice.replayTitle}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -180,39 +200,38 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
                 type="button"
                 onClick={speech.stop}
                 className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer"
-                title="停止播放"
+                title={t.voice.stop}
               >
                 <Square className="w-3 h-3 fill-current" />
-                停止
+                {t.voice.stop}
               </button>
             </>
           )}
 
           {speech.supported && (
             <select
-              aria-label="語音播放語速"
+              aria-label="Speech Speed"
               value={speech.rate}
               onChange={(e) => speech.setRate(Number(e.target.value))}
               className="text-[11px] font-mono-code rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2 py-1.5 cursor-pointer"
-              title="調整語音播放速度"
             >
               {RATES.map((r) => (
                 <option key={r} value={r}>
-                  {r.toFixed(2).replace(/\.00$/, '.0')}× 語速
+                  {r.toFixed(2).replace(/\.00$/, '.0')}
+                  {t.voice.speedSuffix}
                 </option>
               ))}
             </select>
           )}
 
-          {speech.supported && speech.zhVoices.length > 1 && (
+          {speech.supported && speech.localeVoices.length > 1 && (
             <select
-              aria-label="選擇繁體中文語音"
+              aria-label="Voice Selection"
               value={speech.selectedVoiceUri}
               onChange={(e) => speech.setSelectedVoiceUri(e.target.value)}
-              className="hidden lg:block text-[11px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2 py-1.5 max-w-[155px] cursor-pointer"
-              title="切換系統中文人聲"
+              className="hidden lg:block text-[11px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2 py-1.5 max-w-[165px] cursor-pointer"
             >
-              {speech.zhVoices.map((v) => (
+              {speech.localeVoices.map((v) => (
                 <option key={v.voiceURI} value={v.voiceURI}>
                   {v.name.replace('Microsoft ', '').replace(' Online (Natural)', ' ★')}
                 </option>
@@ -229,7 +248,7 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
                 : 'border-[var(--border-subtle)] hover:border-indigo-400'
             }`}
           >
-            {expanded ? '收合講稿' : isUni ? '展開數學講稿' : '展開白話講稿'}
+            {expanded ? t.voice.collapse : isUni ? t.voice.expandUni : t.voice.expandHs}
             {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>
@@ -242,16 +261,16 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
             <div className="rounded-xl border border-violet-500/25 bg-[var(--bg-surface)] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-violet-700 dark:text-violet-300 shrink-0">
                 <Sigma className="w-3.5 h-3.5" />
-                大學進階核心數學式
+                {t.voice.uniMathAnchor}
               </span>
               <div className="overflow-x-auto text-xs katex-compact flex-1">
-                <MathFormula latex={uniScript.mathFocusLatex} />
+                <MathFormula latex={zhUniScript.mathFocusLatex} />
               </div>
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            {activeScript.segments.map((seg, idx) => {
+            {activeSegments.map((seg, idx) => {
               const isCurrent = speech.activeIndex === idx && speech.status !== 'idle'
               return (
                 <button
@@ -282,7 +301,7 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
                     </span>
                     {speech.supported && (
                       <span className="text-[10px] text-[var(--text-secondary)]">
-                        {isCurrent ? '朗讀中…' : '點此從這段開始聽'}
+                        {isCurrent ? t.voice.speakingNow : t.voice.clickToJump}
                       </span>
                     )}
                   </div>
@@ -293,7 +312,7 @@ export function VoiceNarrationBar({ unit }: VoiceNarrationBarProps) {
           </div>
           {!speech.supported && (
             <p className="text-[11px] text-amber-700 dark:text-amber-300">
-              目前瀏覽器未啟用語音合成 API，您仍可直接閱讀以上完整 4 段分級教學講稿。
+              {t.voice.unsupportedNote}
             </p>
           )}
         </div>

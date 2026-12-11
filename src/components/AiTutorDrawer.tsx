@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { useSpeech } from '../hooks/useSpeech'
+import { useI18n } from '../i18n/useI18n'
 import type { CurriculumUnit, ViewMode } from '../types/curriculum'
 import {
   type AiConfig,
@@ -37,13 +38,6 @@ interface AiTutorDrawerProps {
   currentView: ViewMode
   activeUnit: CurriculumUnit | null
 }
-
-const QUICK_PROMPTS = [
-  '用高中生聽得懂的話再舉一個生活例子',
-  '用大學數學角度講解推導、數值與複雜度',
-  '逐一解釋這條公式的每個符號意思',
-  '幫我出 2 題觀念選擇題考考我',
-]
 
 // Lightweight safe renderer for **bold**, $$display math$$, and $inline math$
 function renderRichText(content: string): ReactNode {
@@ -87,26 +81,29 @@ function renderRichText(content: string): ReactNode {
 }
 
 export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
+  const { locale, t, getUnitLocalized } = useI18n()
   const [open, setOpen] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [showKey, setShowKey] = useState(false)
   const [config, setConfig] = useState<AiConfig>(() => loadAiConfig())
   const [savedFlash, setSavedFlash] = useState(false)
 
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome',
-      role: 'assistant',
-      content:
-        '嗨！我是你的 **AI 學習助教** 👋\n不管看到哪一條數學公式或互動模擬器卡關，都可以直接在下面輸入問題，我會結合你目前正在看的單元，用高中生也能秒懂的方式為你解答！',
-    },
-  ])
+  const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null)
 
-  const speech = useSpeech()
+  const speech = useSpeech(locale)
   const scrollRef = useRef<HTMLDivElement | null>(null)
+
+  const displayMessages: ChatMessage[] = [
+    {
+      id: 'welcome',
+      role: 'assistant',
+      content: t.tutor.welcomeMsg,
+    },
+    ...messages,
+  ]
 
   const hasApiReady =
     config.provider === 'custom'
@@ -152,9 +149,15 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
     setMessages(nextHistory)
     setInput('')
 
-    // If no API key configured yet, respond cleanly via offline quick guide
+    const localized = activeUnit ? getUnitLocalized(activeUnit.id) : null
+
     if (!hasApiReady) {
-      const offlineReply = buildOfflineQuickAnswer(q, currentView === 'lab' ? activeUnit : null)
+      const offlineReply = buildOfflineQuickAnswer(
+        q,
+        currentView === 'lab' ? activeUnit : null,
+        locale,
+        localized,
+      )
       setMessages((prev) => [
         ...prev,
         {
@@ -169,11 +172,11 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
 
     setLoading(true)
     try {
-      const sysPrompt = buildTutorSystemPrompt(activeUnit, currentView)
+      const sysPrompt = buildTutorSystemPrompt(activeUnit, currentView, locale)
       const reply = await callAiTutor(
         config,
         sysPrompt,
-        nextHistory.filter((m) => m.id !== 'welcome' && !m.isOffline),
+        nextHistory.filter((m) => !m.isOffline),
       )
       setMessages((prev) => [
         ...prev,
@@ -184,13 +187,13 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
         },
       ])
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '無法連線至 AI API，請檢查網路或設定。'
+      const msg = err instanceof Error ? err.message : 'Network or API error.'
       setMessages((prev) => [
         ...prev,
         {
           id: `e-${Date.now()}`,
           role: 'assistant',
-          content: `⚠️ **連線發生問題**\n${msg}`,
+          content: `⚠️ **API Error**\n${msg}`,
         },
       ])
     } finally {
@@ -213,10 +216,16 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
     }
   }
 
+  const activeUnitTitle = activeUnit
+    ? locale === 'zh-TW'
+      ? activeUnit.titleZh
+      : (getUnitLocalized(activeUnit.id)?.title ?? activeUnit.titleEn)
+    : ''
+
   const contextLabel =
     currentView === 'lab' && activeUnit
-      ? `連動中：單元 ${activeUnit.id} ${activeUnit.titleZh}`
-      : '全學程 10 層 51 單元模式'
+      ? `${t.tutor.contextLabPrefix} ${activeUnit.id} ${activeUnitTitle}`
+      : t.tutor.contextAll
 
   return (
     <>
@@ -226,20 +235,19 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
           type="button"
           onClick={() => setOpen(true)}
           className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-lg hover:shadow-xl transition-all cursor-pointer ring-4 ring-indigo-500/20"
-          title="開啟 AI 學習助教，隨時提問"
+          title={t.tutor.title}
         >
           <Sparkles className="w-4 h-4" />
-          <span>AI 學習助教</span>
+          <span>{t.tutor.buttonLabel}</span>
           <span
             className={`w-2 h-2 rounded-full ${hasApiReady ? 'bg-emerald-300' : 'bg-amber-300'}`}
-            title={hasApiReady ? 'API 已設定' : '尚未設定 API Key（點開設定）'}
           />
         </button>
       )}
 
       {/* Right Slide-Over Tutor Drawer */}
       {open && (
-        <aside className="fixed inset-y-0 right-0 z-50 w-full sm:w-[430px] flex flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl">
+        <aside className="fixed inset-y-0 right-0 z-50 w-full sm:w-[440px] flex flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl">
           {/* Header */}
           <div className="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -248,7 +256,7 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                  AI 學習助教
+                  {t.tutor.title}
                   <span
                     className={`text-[10px] font-mono-code px-1.5 py-0.5 rounded-md font-semibold ${
                       hasApiReady
@@ -256,12 +264,10 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                         : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                     }`}
                   >
-                    {hasApiReady ? config.provider.toUpperCase() : '未設 API'}
+                    {hasApiReady ? config.provider.toUpperCase() : t.tutor.noApiBadge}
                   </span>
                 </div>
-                <div className="text-[11px] text-[var(--text-secondary)] truncate">
-                  {contextLabel}
-                </div>
+                <div className="text-[11px] text-[var(--text-secondary)] truncate">{contextLabel}</div>
               </div>
             </div>
 
@@ -274,19 +280,18 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                     ? 'bg-indigo-600 text-white border-indigo-600'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-indigo-400'
                 }`}
-                title="設定 AI API Key 與模型"
               >
                 <Settings className="w-3.5 h-3.5" />
-                API 設定
+                {t.tutor.apiSettings}
               </button>
               <button
                 type="button"
                 onClick={() => {
                   speech.stop()
-                  setMessages((prev) => prev.slice(0, 1))
+                  setMessages([])
                 }}
                 className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-rose-500 hover:bg-[var(--bg-surface)] cursor-pointer"
-                title="清空對話紀錄"
+                title={t.tutor.clearChat}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -297,7 +302,7 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                   setOpen(false)
                 }}
                 className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] cursor-pointer"
-                title="收合 AI 助教"
+                title={t.tutor.close}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -307,18 +312,18 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
           {/* Collapsible API Settings Panel */}
           {showSettings && (
             <div className="p-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/70 space-y-3 text-xs overflow-y-auto max-h-[60vh]">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                   <KeyRound className="w-3.5 h-3.5 text-indigo-600" />
-                  API 供應商與金鑰設定
+                  {t.tutor.providerHeading}
                 </span>
                 <a
                   href="https://aistudio.google.com/apikey"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0"
                 >
-                  免費申請 Gemini Key
+                  {t.tutor.getGeminiKey}
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
@@ -327,9 +332,9 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
               <div className="grid grid-cols-3 gap-1.5">
                 {(
                   [
-                    ['gemini', 'Gemini（推薦）'],
-                    ['openai', 'OpenAI'],
-                    ['custom', '自訂相容 API'],
+                    ['gemini', t.tutor.providerGemini],
+                    ['openai', t.tutor.providerOpenAI],
+                    ['custom', t.tutor.providerCustom],
                   ] as const
                 ).map(([p, label]) => (
                   <button
@@ -347,11 +352,10 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                 ))}
               </div>
 
-              {/* Custom Base URL */}
               {config.provider === 'custom' && (
                 <label className="block space-y-1">
                   <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-                    Base URL（相容 OpenAI 格式：Groq / OpenRouter / DeepSeek / Ollama）
+                    {t.tutor.baseUrlLabel}
                   </span>
                   <input
                     type="url"
@@ -363,10 +367,9 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                 </label>
               )}
 
-              {/* API Key Input */}
               <label className="block space-y-1">
                 <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-                  API Key {config.provider === 'custom' ? '（本機 Ollama 可留空）' : ''}
+                  {t.tutor.apiKeyLabel} {config.provider === 'custom' ? t.tutor.ollamaHint : ''}
                 </span>
                 <div className="relative">
                   <input
@@ -378,7 +381,7 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                         ? 'AIzaSy...'
                         : config.provider === 'openai'
                           ? 'sk-...'
-                          : '貼上您的 API Key'
+                          : 'API Key'
                     }
                     className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-2.5 pr-9 py-1.5 font-mono-code text-xs text-[var(--text-primary)]"
                   />
@@ -386,16 +389,16 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                     type="button"
                     onClick={() => setShowKey((s) => !s)}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                    title={showKey ? '隱藏金鑰' : '顯示金鑰'}
                   >
                     {showKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </label>
 
-              {/* Model Selector / Input */}
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">模型名稱 Model</span>
+                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  {t.tutor.modelLabel}
+                </span>
                 {config.provider === 'custom' ? (
                   <input
                     type="text"
@@ -419,9 +422,10 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                 )}
               </label>
 
-              {/* Storage Security Preference */}
-              <div className="flex items-center justify-between gap-2 pt-0.5">
-                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">金鑰儲存方式：</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  {t.tutor.storageLabel}
+                </span>
                 <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
                   <button
                     type="button"
@@ -432,7 +436,7 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                         : 'text-[var(--text-secondary)]'
                     }`}
                   >
-                    關閉分頁即清除
+                    {t.tutor.storageSession}
                   </button>
                   <button
                     type="button"
@@ -443,14 +447,14 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                         : 'text-[var(--text-secondary)]'
                     }`}
                   >
-                    記住在此瀏覽器
+                    {t.tutor.storageLocal}
                   </button>
                 </div>
               </div>
 
               <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1.5 text-[11px] text-emerald-800 dark:text-emerald-300 flex items-start gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                <span>金鑰僅保存在您本機瀏覽器中，請求直接由瀏覽器送往所選 API 供應商，絕不經過第三方伺服器。</span>
+                <span>{t.tutor.privacyNote}</span>
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-1">
@@ -459,7 +463,7 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                   onClick={handleClearConfig}
                   className="px-2.5 py-1.5 rounded-lg border border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-xs font-semibold cursor-pointer"
                 >
-                  清除金鑰
+                  {t.tutor.clearKey}
                 </button>
                 <button
                   type="button"
@@ -467,7 +471,7 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
-                  儲存設定
+                  {t.tutor.saveBtn}
                 </button>
               </div>
             </div>
@@ -475,20 +479,17 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
 
           {savedFlash && (
             <div className="px-4 py-1.5 bg-emerald-600 text-white text-xs font-semibold text-center">
-              ✓ API 設定已儲存，可以直接開始提問！
+              {t.tutor.savedFlash}
             </div>
           )}
 
           {/* Messages Scroll Area */}
           <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
-            {messages.map((msg) => {
+            {displayMessages.map((msg) => {
               const isUser = msg.role === 'user'
               const isSpeakingThis = speech.status === 'playing' && speakingMsgId === msg.id
               return (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
-                >
+                <div key={msg.id} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
                   <div
                     className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs shadow-2xs ${
                       isUser
@@ -512,12 +513,12 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                       {isSpeakingThis ? (
                         <>
                           <Square className="w-2.5 h-2.5 fill-current text-emerald-600" />
-                          <span className="text-emerald-600">停止朗讀</span>
+                          <span className="text-emerald-600">{t.tutor.stopSpeakMsg}</span>
                         </>
                       ) : (
                         <>
                           <Volume2 className="w-3 h-3" />
-                          朗讀這段回答
+                          {t.tutor.speakMsg}
                         </>
                       )}
                     </button>
@@ -529,14 +530,14 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
             {loading && (
               <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] px-2">
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
-                AI 助教正在思考解答中…
+                {t.tutor.thinking}
               </div>
             )}
           </div>
 
           {/* Quick Prompt Pills */}
           <div className="px-3 py-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]/50 flex flex-wrap gap-1.5">
-            {QUICK_PROMPTS.map((qp) => (
+            {t.tutor.quickPrompts.map((qp) => (
               <button
                 key={qp}
                 type="button"
@@ -564,18 +565,13 @@ export function AiTutorDrawer({ currentView, activeUnit }: AiTutorDrawerProps) {
                   void sendQuestion(input)
                 }
               }}
-              placeholder={
-                hasApiReady
-                  ? '輸入任何看不懂的概念或公式（Enter 送出）…'
-                  : '輸入問題體驗離線導讀，或點上方「API 設定」填入免費 Gemini Key…'
-              }
+              placeholder={hasApiReady ? t.tutor.placeholderReady : t.tutor.placeholderOffline}
               className="flex-1 resize-none rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-indigo-500"
             />
             <button
               type="submit"
               disabled={!input.trim() || loading}
               className="h-10 w-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-              title="送出提問"
             >
               <Send className="w-4 h-4" />
             </button>

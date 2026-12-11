@@ -4,6 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --base-font-size: 16px;
   --bg-page: #f8f9f5;
   --bg-surface: #ffffff;
   --bg-surface-alt: #f1f4ec;
@@ -17,6 +18,25 @@
   --accent-emerald: #19946b;
   --accent-amber: #d97706;
   --accent-violet: #7c3aed;
+}
+
+/* Desktop & Large Screen Fluid Scaling (preserves mobile < 1280px cleanly) */
+@media (min-width: 1280px) {
+  :root {
+    --base-font-size: clamp(16px, 0.82vw + 5.5px, 20px);
+  }
+}
+
+html {
+  font-size: var(--base-font-size);
+}
+
+html[data-font-scale="sm"] {
+  font-size: calc(var(--base-font-size) * 0.92);
+}
+
+html[data-font-scale="lg"] {
+  font-size: calc(var(--base-font-size) * 1.12);
 }
 
 .dark {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { getLocaleMeta, type Locale } from '../i18n/types'
 
 export type SpeechStatus = 'idle' | 'playing' | 'paused'
 
@@ -7,19 +8,25 @@ function getAvailableVoices(): SpeechSynthesisVoice[] {
   return window.speechSynthesis.getVoices()
 }
 
-function pickPreferredZhVoice(voices: SpeechSynthesisVoice[]): string {
+function pickPreferredVoiceForLocale(voices: SpeechSynthesisVoice[], locale: Locale): string {
   if (voices.length === 0) return ''
-  // Priority: zh-TW Natural/Online (Microsoft HsiaoChen / Google 國語) -> any zh-TW -> any zh
+  const meta = getLocaleMeta(locale)
+  const targetBcp = meta.bcp47.toLowerCase()
+  const prefix = meta.langPrefix.toLowerCase()
+
   const scored = voices
-    .filter((v) => v.lang.toLowerCase().startsWith('zh'))
+    .filter((v) => v.lang.toLowerCase().startsWith(prefix))
     .map((v) => {
       const lang = v.lang.toLowerCase()
       const name = v.name.toLowerCase()
       let score = 0
-      if (lang.includes('tw') || lang.includes('hant')) score += 100
-      if (name.includes('hsiaochen') || name.includes('yunjhe') || name.includes('natural')) score += 50
-      if (name.includes('google') && (lang.includes('tw') || name.includes('國語'))) score += 40
-      if (name.includes('online')) score += 20
+      if (lang === targetBcp) score += 120
+      else if (locale === 'zh-TW' && (lang.includes('tw') || lang.includes('hant'))) score += 110
+      else if (lang.startsWith(prefix)) score += 60
+
+      if (name.includes('natural') || name.includes('online')) score += 45
+      if (name.includes('google')) score += 35
+      if (locale === 'zh-TW' && (name.includes('hsiaochen') || name.includes('yunjhe'))) score += 30
       if (v.default) score += 5
       return { voice: v, score }
     })
@@ -28,19 +35,47 @@ function pickPreferredZhVoice(voices: SpeechSynthesisVoice[]): string {
   return scored[0]?.voice.voiceURI ?? ''
 }
 
-export function useSpeech() {
+export function useSpeech(locale: Locale = 'zh-TW') {
   const supported = typeof window !== 'undefined' && 'speechSynthesis' in window
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => getAvailableVoices())
-  const [selectedVoiceUri, setSelectedVoiceUri] = useState<string>(() =>
-    pickPreferredZhVoice(getAvailableVoices()),
-  )
+  const [voiceOverrides, setVoiceOverrides] = useState<Partial<Record<Locale, string>>>({})
   const [rate, setRate] = useState<number>(1.0)
   const [status, setStatus] = useState<SpeechStatus>('idle')
   const [activeIndex, setActiveIndex] = useState<number>(-1)
 
   const sessionRef = useRef<number>(0)
   const rateRef = useRef<number>(rate)
+
+  const meta = getLocaleMeta(locale)
+
+  const localeVoices = useMemo(() => {
+    const prefix = meta.langPrefix.toLowerCase()
+    const targetBcp = meta.bcp47.toLowerCase()
+    return voices
+      .filter((v) => v.lang.toLowerCase().startsWith(prefix))
+      .sort((a, b) => {
+        const aExact = a.lang.toLowerCase() === targetBcp ? 0 : 1
+        const bExact = b.lang.toLowerCase() === targetBcp ? 0 : 1
+        return aExact - bExact || a.name.localeCompare(b.name)
+      })
+  }, [voices, meta.langPrefix, meta.bcp47])
+
+  const selectedVoiceUri = useMemo(() => {
+    const chosen = voiceOverrides[locale]
+    if (chosen && localeVoices.some((v) => v.voiceURI === chosen)) return chosen
+    return pickPreferredVoiceForLocale(voices, locale)
+  }, [voiceOverrides, locale, localeVoices, voices])
+
+  const setSelectedVoiceUri = useCallback(
+    (uri: string) => {
+      setVoiceOverrides((prev) => ({ ...prev, [locale]: uri }))
+    },
+    [locale],
+  )
+
   const voiceUriRef = useRef<string>(selectedVoiceUri)
+  const bcpRef = useRef<string>(meta.bcp47)
+  const prefixRef = useRef<string>(meta.langPrefix)
 
   useEffect(() => {
     rateRef.current = rate
@@ -48,36 +83,21 @@ export function useSpeech() {
 
   useEffect(() => {
     voiceUriRef.current = selectedVoiceUri
-  }, [selectedVoiceUri])
+    bcpRef.current = meta.bcp47
+    prefixRef.current = meta.langPrefix
+  }, [selectedVoiceUri, meta.bcp47, meta.langPrefix])
 
   useEffect(() => {
     if (!supported) return
     const synth = window.speechSynthesis
     const handleVoicesChanged = () => {
-      const loaded = synth.getVoices()
-      setVoices(loaded)
-      setSelectedVoiceUri((prev) => {
-        if (prev && loaded.some((v) => v.voiceURI === prev)) return prev
-        return pickPreferredZhVoice(loaded)
-      })
+      setVoices(synth.getVoices())
     }
     synth.addEventListener('voiceschanged', handleVoicesChanged)
     return () => {
       synth.removeEventListener('voiceschanged', handleVoicesChanged)
     }
   }, [supported])
-
-  const zhVoices = useMemo(
-    () =>
-      voices
-        .filter((v) => v.lang.toLowerCase().startsWith('zh'))
-        .sort((a, b) => {
-          const aTw = a.lang.toLowerCase().includes('tw') ? 0 : 1
-          const bTw = b.lang.toLowerCase().includes('tw') ? 0 : 1
-          return aTw - bTw || a.name.localeCompare(b.name)
-        }),
-    [voices],
-  )
 
   const stop = useCallback(() => {
     sessionRef.current += 1
@@ -111,13 +131,13 @@ export function useSpeech() {
         }
 
         const utter = new SpeechSynthesisUtterance(text)
-        utter.lang = 'zh-TW'
+        utter.lang = bcpRef.current
         utter.rate = rateRef.current
         const allVoices = synth.getVoices()
         const targetVoice =
           allVoices.find((v) => v.voiceURI === voiceUriRef.current) ??
-          allVoices.find((v) => v.lang.toLowerCase().includes('tw')) ??
-          allVoices.find((v) => v.lang.toLowerCase().startsWith('zh'))
+          allVoices.find((v) => v.lang.toLowerCase() === bcpRef.current.toLowerCase()) ??
+          allVoices.find((v) => v.lang.toLowerCase().startsWith(prefixRef.current.toLowerCase()))
         if (targetVoice) {
           utter.voice = targetVoice
           utter.lang = targetVoice.lang
@@ -151,12 +171,12 @@ export function useSpeech() {
   const speakText = useCallback(
     (text: string) => {
       const cleaned = text
-        .replace(/\$\$[\s\S]*?\$\$/g, ' 數學公式 ')
-        .replace(/\$[^$]+\$/g, ' 符號 ')
+        .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+        .replace(/\$[^$]+\$/g, ' ')
         .replace(/[#*_`>]/g, '')
         .trim()
       const chunks = cleaned
-        .split(/(?<=[。！？!?])\s*/)
+        .split(/(?<=[。！？.!?])\s+/)
         .map((c) => c.trim())
         .filter(Boolean)
       speakSegments(chunks.length > 0 ? chunks : [cleaned], 0)
@@ -187,7 +207,7 @@ export function useSpeech() {
 
   return {
     supported,
-    zhVoices,
+    localeVoices,
     selectedVoiceUri,
     setSelectedVoiceUri,
     rate,

@@ -1,4 +1,14 @@
-import { BookMarked, Compass, FlaskConical, LayoutGrid, Moon, Sigma, Sun, UserRound } from 'lucide-react'
+import {
+  BookMarked,
+  Compass,
+  FlaskConical,
+  Globe,
+  LayoutGrid,
+  Moon,
+  Sigma,
+  Sun,
+  UserRound,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { AiTutorDrawer } from './components/AiTutorDrawer'
 import { AuthorView } from './components/AuthorView'
@@ -7,17 +17,40 @@ import { LabView } from './components/LabView'
 import { PosterGridView } from './components/PosterGridView'
 import { RoadmapView } from './components/RoadmapView'
 import { CURRICULUM_UNITS, getUnitById } from './data/curriculum'
+import { useI18n } from './i18n/useI18n'
+import { type FontScale, LOCALE_LIST, type Locale } from './i18n/types'
 import type { LayerId, ViewMode } from './types/curriculum'
 
+const FONT_SCALE_STORAGE_KEY = 'ai_learning_font_scale_v1'
+
+function loadInitialFontScale(): FontScale {
+  if (typeof window === 'undefined') return 'md'
+  const saved = window.localStorage.getItem(FONT_SCALE_STORAGE_KEY)
+  return saved === 'sm' || saved === 'lg' ? saved : 'md'
+}
+
 export function App() {
+  const { locale, setLocale, t } = useI18n()
   const [view, setView] = useState<ViewMode>('poster')
   const [selectedUnitId, setSelectedUnitId] = useState<string>('1.6')
   const [layerFilter, setLayerFilter] = useState<LayerId | 'ALL'>('ALL')
   const [dark, setDark] = useState(false)
+  const [fontScale, setFontScaleState] = useState<FontScale>(loadInitialFontScale)
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
   }, [dark])
+
+  useEffect(() => {
+    document.documentElement.dataset.fontScale = fontScale
+  }, [fontScale])
+
+  const setFontScale = (next: FontScale) => {
+    setFontScaleState(next)
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(FONT_SCALE_STORAGE_KEY, next)
+    }
+  }
 
   const selectedUnit = getUnitById(selectedUnitId) ?? CURRICULUM_UNITS[0]
 
@@ -34,18 +67,24 @@ export function App() {
   }
 
   const NAV_ITEMS = [
-    ['roadmap', '知識路線圖', '路線', Compass],
-    ['poster', '海報卡片牆', '卡片', LayoutGrid],
-    ['lab', '互動實驗室', '實驗', FlaskConical],
-    ['glossary', '專有名詞', '名詞', BookMarked],
-    ['author', '關於作者', '作者', UserRound],
+    ['roadmap', t.nav.roadmap, t.nav.roadmapShort, Compass],
+    ['poster', t.nav.poster, t.nav.posterShort, LayoutGrid],
+    ['lab', t.nav.lab, t.nav.labShort, FlaskConical],
+    ['glossary', t.nav.glossary, t.nav.glossaryShort, BookMarked],
+    ['author', t.nav.author, t.nav.authorShort, UserRound],
   ] as const
+
+  const FONT_SCALES: Array<[FontScale, string]> = [
+    ['sm', t.fontScale.sm],
+    ['md', t.fontScale.md],
+    ['lg', t.fontScale.lg],
+  ]
 
   return (
     <div className="min-h-screen grid-paper flex flex-col transition-colors duration-200 overflow-x-clip">
       {/* Top Sticky Scientific Header */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-13 sm:h-15 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-6 xl:px-8 h-13 sm:h-15 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
           <button
             type="button"
@@ -56,17 +95,17 @@ export function App() {
               <Sigma className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <div className="font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] leading-tight truncate">
-                AI 向量知識學程
+              <div className="font-bold text-xs sm:text-base tracking-tight text-[var(--text-primary)] leading-tight truncate">
+                {t.brandTitle}
               </div>
-              <div className="text-[10px] sm:text-[10.5px] font-mono-code text-emerald-600 dark:text-emerald-400 font-semibold truncate">
-                10 Layers · 51/51 Labs Ready ✓
+              <div className="hidden sm:block text-[10.5px] font-mono-code text-emerald-600 dark:text-emerald-400 font-semibold truncate">
+                {t.brandSubtitle}
               </div>
             </div>
           </button>
 
           {/* Desktop 5-View Switcher */}
-          <nav className="hidden sm:inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] p-1 gap-0.5 shrink-0">
+          <nav className="hidden lg:inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] p-1 gap-0.5 shrink-0">
             {NAV_ITEMS.map(([id, label, , Icon]) => (
               <button
                 key={id}
@@ -84,43 +123,87 @@ export function App() {
             ))}
           </nav>
 
-          {/* Theme Toggle */}
-          <button
-            type="button"
-            onClick={() => setDark((d) => !d)}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-indigo-400 transition-colors cursor-pointer shrink-0"
-            title={dark ? '切換至科研方格紙亮色模式' : '切換至深色模式'}
-          >
-            {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
-            <span className="hidden md:inline">{dark ? '亮色方格' : '深色模式'}</span>
-          </button>
+          {/* Right Utility Controls: 6-Language Dropdown + S/M/L Font Scale + Theme */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* 6-Language Selector */}
+            <label className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-indigo-400 transition-colors cursor-pointer">
+              <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <select
+                aria-label="Language Selector"
+                value={locale}
+                onChange={(e) => setLocale(e.target.value as Locale)}
+                className="bg-transparent text-[11px] sm:text-xs font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer pr-0.5"
+              >
+                {LOCALE_LIST.map((item) => (
+                  <option key={item.code} value={item.code} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                    {item.nativeName}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {/* Font Size Manual Toggle (Small / Medium / Large) */}
+            <div
+              role="group"
+              aria-label={t.fontScale.ariaLabel}
+              className="inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] p-0.5"
+              title={t.fontScale.ariaLabel}
+            >
+              {FONT_SCALES.map(([scale, label]) => (
+                <button
+                  key={scale}
+                  type="button"
+                  onClick={() => setFontScale(scale)}
+                  className={`px-1.5 sm:px-2 py-1 rounded-lg text-[10.5px] sm:text-xs font-bold transition-colors cursor-pointer ${
+                    fontScale === scale
+                      ? 'bg-[var(--bg-surface)] text-indigo-600 dark:text-indigo-400 shadow-2xs'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={() => setDark((d) => !d)}
+              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-indigo-400 transition-colors cursor-pointer shrink-0"
+              title={dark ? t.theme.toLightTitle : t.theme.toDarkTitle}
+            >
+              {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
+              <span className="hidden xl:inline">{dark ? t.theme.light : t.theme.dark}</span>
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Full-Width 5-Tab Bar */}
+        {/* Mobile & Tablet Full-Width 5-Tab Bar (< lg) */}
         <nav
-          aria-label="行動版主導覽列"
-          className="sm:hidden border-t border-[var(--border-subtle)]/80 bg-[var(--bg-surface-alt)]/80 px-2 py-1 grid grid-cols-5 gap-1"
+          aria-label="Primary Mobile Navigation"
+          className="lg:hidden border-t border-[var(--border-subtle)]/80 bg-[var(--bg-surface-alt)]/80 px-2 py-1 grid grid-cols-5 gap-1"
         >
-          {NAV_ITEMS.map(([id, , shortLabel, Icon]) => (
+          {NAV_ITEMS.map(([id, fullLabel, shortLabel, Icon]) => (
             <button
               key={id}
               type="button"
               onClick={() => setView(id)}
-              className={`flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-1 sm:py-1.5 rounded-lg text-[10.5px] sm:text-xs font-semibold transition-all cursor-pointer ${
                 view === id
                   ? 'bg-[var(--bg-surface)] text-indigo-600 dark:text-indigo-400 shadow-2xs'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
-              <span>{shortLabel}</span>
+              <span className="sm:hidden">{shortLabel}</span>
+              <span className="hidden sm:inline">{fullLabel}</span>
             </button>
           ))}
         </nav>
       </header>
 
-      {/* Main Content Container */}
-      <main className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-3 sm:px-6 py-4 sm:py-6">
+      {/* Main Content Container (widened smoothly for large screens up to 1680px) */}
+      <main className="flex-1 max-w-[1680px] w-full min-w-0 mx-auto px-3 sm:px-6 xl:px-8 py-4 sm:py-6">
         {view === 'roadmap' && (
           <RoadmapView
             onSelectUnit={openUnitLab}
@@ -150,7 +233,7 @@ export function App() {
 
       {/* Footer */}
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 pt-4 pb-20 sm:pb-4 px-4 text-center text-xs text-[var(--text-secondary)]">
-        AI 全領域互動向量圖學程（10 層 51 單元 ＋ 語音教學 ＋ AI 助教）｜作者：
+        {t.footer.prefix}
         <button
           type="button"
           onClick={() => {
@@ -159,7 +242,7 @@ export function App() {
           }}
           className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
         >
-          林岱銳 Dai-Rui Lin, Ph.D.
+          {t.footer.authorLabel}
         </button>
       </footer>
     </div>

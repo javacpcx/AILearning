@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { CURRICULUM_UNITS, getLayerById, getUnitById } from '../data/curriculum'
+import { useI18n } from '../i18n/useI18n'
 import { SimulatorRegistry } from '../simulators/SimulatorRegistry'
 import type { CurriculumUnit } from '../types/curriculum'
 import { AlgorithmThumbnail } from './AlgorithmThumbnail'
@@ -27,9 +28,13 @@ interface LabViewProps {
 }
 
 export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
+  const { locale, t, getUnitLocalized } = useI18n()
   const [showDerivations, setShowDerivations] = useState(true)
 
   const layer = getLayerById(unit.layerId)
+  const loc = getUnitLocalized(unit.id)
+  const unitTitle = locale === 'zh-TW' ? unit.titleZh : (loc?.title ?? unit.titleEn)
+  const unitSub = locale === 'zh-TW' ? unit.titleEn : unit.titleZh
   const currentIndex = CURRICULUM_UNITS.findIndex((u) => u.id === unit.id)
   const prevUnit = currentIndex > 0 ? CURRICULUM_UNITS[currentIndex - 1] : null
   const nextUnit =
@@ -48,24 +53,24 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
             className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-alt)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            返回卡片牆
+            {t.lab.backToPoster}
           </button>
           <span
             className="px-2 py-0.5 rounded-md text-xs font-bold font-mono-code text-white shrink-0"
             style={{ backgroundColor: unit.accentColor }}
           >
-            單元 {unit.id}
+            {t.lab.unitPrefix} {unit.id}
           </span>
           <div className="min-w-0">
             <h1 className="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-tight break-words">
-              {unit.titleZh}
+              {unitTitle}
               <span className="ml-2 text-xs sm:text-sm font-medium text-[var(--text-secondary)]">
-                {unit.titleEn}
+                {unitSub}
               </span>
             </h1>
             {layer && (
               <p className="text-[11px] text-[var(--text-secondary)]">
-                Layer {layer.order}：{layer.titleZh}
+                Layer {layer.order}：{t.layers[layer.id].title}
                 {unit.sixLayerTag ? ` · ${unit.sixLayerTag}` : ''}
                 {unit.refImageTag ? ` · ${unit.refImageTag}` : ''}
               </p>
@@ -85,17 +90,21 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
             </button>
           )}
           <select
-            aria-label="切換學習單元"
+            aria-label="Unit Selector"
             value={unit.id}
             onChange={(e) => onSelectUnit(e.target.value)}
-            className="flex-1 min-w-0 sm:flex-initial text-xs rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] text-[var(--text-primary)] px-2.5 py-1.5 sm:max-w-[210px] focus:outline-none focus:border-indigo-500 cursor-pointer"
+            className="flex-1 min-w-0 sm:flex-initial text-xs rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] text-[var(--text-primary)] px-2.5 py-1.5 sm:max-w-[240px] focus:outline-none focus:border-indigo-500 cursor-pointer"
           >
-            {CURRICULUM_UNITS.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.status === 'ready' ? '● ' : '○ '}
-                {u.id} {u.titleZh}
-              </option>
-            ))}
+            {CURRICULUM_UNITS.map((u) => {
+              const uLoc = getUnitLocalized(u.id)
+              const label = locale === 'zh-TW' ? u.titleZh : (uLoc?.title ?? u.titleEn)
+              return (
+                <option key={u.id} value={u.id}>
+                  {u.status === 'ready' ? '● ' : '○ '}
+                  {u.id} {label}
+                </option>
+              )
+            })}
           </select>
           {nextUnit && (
             <button
@@ -110,8 +119,8 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
         </div>
       </div>
 
-      {/* High-School Friendly Voice Teaching Guide */}
-      <VoiceNarrationBar key={unit.id} unit={unit} />
+      {/* Dual-Level Voice Teaching Guide (keyed by unit + locale so speech resets cleanly) */}
+      <VoiceNarrationBar key={`${unit.id}-${locale}`} unit={unit} />
 
       {/* Main Split Layout: Interactive SVG Simulator (Left 7/12) + Dual-Track Math Panel (Right 5/12) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
@@ -147,7 +156,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
               <h4 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mb-2">
                 <Scale className="w-3.5 h-3.5" />
-                核心優勢
+                {t.lab.pros}
               </h4>
               <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside leading-relaxed">
                 {unit.pros.map((item, i) => (
@@ -158,7 +167,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
               <h4 className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 mb-2">
                 <Compass className="w-3.5 h-3.5" />
-                限制與注意事項
+                {t.lab.cons}
               </h4>
               <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside leading-relaxed">
                 {unit.cons.map((item, i) => (
@@ -169,7 +178,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
               <h4 className="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 mb-2">
                 <Target className="w-3.5 h-3.5" />
-                實務應用場景
+                {t.lab.useCases}
               </h4>
               <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside leading-relaxed">
                 {unit.useCases.map((item, i) => (
@@ -186,10 +195,10 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs space-y-2">
             <h3 className="text-sm font-bold flex items-center gap-1.5 text-[var(--text-primary)]">
               <Lightbulb className="w-4 h-4 text-amber-500" />
-              白話直覺核心
+              {t.lab.intuition}
             </h3>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-              {unit.intuition}
+              {locale === 'zh-TW' ? unit.intuition : (loc ? `${loc.shortDesc} ${loc.hs[0]} ${loc.hs[1]}` : unit.intuition)}
             </p>
             {unit.crossLinkNote && (
               <div className="mt-2 p-2.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-xs text-violet-700 dark:text-violet-300 flex items-start gap-2">
@@ -203,7 +212,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs space-y-3">
             <h3 className="text-sm font-bold flex items-center gap-1.5 text-[var(--text-primary)]">
               <Sigma className="w-4 h-4 text-indigo-500" />
-              核心數學公式與符號對照
+              {t.lab.formulasTitle}
             </h3>
             <div className="rounded-lg bg-[var(--bg-surface-alt)] border border-[var(--border-subtle)] px-3 py-3 text-center overflow-x-auto space-y-2">
               <MathFormula latex={unit.formulaLatex} display />
@@ -217,7 +226,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
             {unit.symbols.length > 0 && (
               <div className="space-y-1.5">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  符號意義表
+                  {t.lab.symbolsHeading}
                 </div>
                 <div className="divide-y divide-[var(--border-subtle)]/70 border border-[var(--border-subtle)]/80 rounded-lg overflow-hidden">
                   {unit.symbols.map((item, idx) => (
@@ -248,7 +257,9 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
               >
                 <span className="flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  單步數學推導與關鍵算式（{unit.derivationSteps.length} 步）
+                  {t.lab.derivationPrefix}
+                  {unit.derivationSteps.length}
+                  {t.lab.derivationSuffix}
                 </span>
                 {showDerivations ? (
                   <ChevronUp className="w-4 h-4 text-[var(--text-secondary)]" />
@@ -287,7 +298,7 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
           {unit.prerequisites.length > 0 && (
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs">
               <div className="text-xs font-bold text-[var(--text-primary)] mb-2">
-                建議先修關聯單元
+                {t.lab.prerequisites}
               </div>
               <div className="flex flex-wrap gap-2">
                 {unit.prerequisites.map((preId) => {
