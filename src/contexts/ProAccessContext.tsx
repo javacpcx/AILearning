@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useMemo, useState } from 'react'
 import {
   type AccessCodeMeta,
   isFreePreview3D,
+  isFreePreviewHandCalc,
   PRO_LOCK_ENABLED,
   verifyAccessCode,
 } from '../config/proAccess'
@@ -64,6 +65,14 @@ export function ProAccessProvider({ children }: { children: ReactNode }) {
     [state.unlocked],
   )
 
+  const canAccessHandCalc = useCallback(
+    (unitId: string) => {
+      if (isFreePreviewHandCalc(unitId)) return true
+      return state.unlocked
+    },
+    [state.unlocked],
+  )
+
   const value = useMemo<ProAccessContextValue>(
     () => ({
       unlocked: state.unlocked,
@@ -72,10 +81,11 @@ export function ProAccessProvider({ children }: { children: ReactNode }) {
       openModal: () => setModalOpen(true),
       closeModal: () => setModalOpen(false),
       canAccess3D,
+      canAccessHandCalc,
       unlockWithCode,
       lockAgain,
     }),
-    [state.unlocked, state.tier, modalOpen, canAccess3D, unlockWithCode, lockAgain],
+    [state.unlocked, state.tier, modalOpen, canAccess3D, canAccessHandCalc, unlockWithCode, lockAgain],
   )
 
   return <ProAccessContext.Provider value={value}>{children}</ProAccessContext.Provider>

@@ -37,6 +37,37 @@ export function isFreePreview3D(unitId: string): boolean {
   return !PRO_LOCK_ENABLED || FREE_PREVIEW_3D_UNITS.includes(unitId)
 }
 
+/** 永久免費公開試玩的「從零手算數字範例板」（3 座超高人氣代表作） */
+export const FREE_PREVIEW_HANDCALC_UNITS: readonly string[] = ['0.3', '5.3', '7.4']
+
+/** 需憑通行碼解鎖的「從零手算數字範例板」（10 座，合共 13 座核心數學手算板） */
+export const PRO_HANDCALC_UNITS: readonly string[] = [
+  '0.1',
+  '0.2',
+  '1.1',
+  '1.2',
+  '1.4',
+  '2.1',
+  '6.1',
+  '7.8',
+  '8.3',
+  '9.5',
+]
+
+/** 全站已上線的所有「從零手算數字範例板」單元 ID */
+export const ALL_HANDCALC_UNITS: readonly string[] = [
+  ...FREE_PREVIEW_HANDCALC_UNITS,
+  ...PRO_HANDCALC_UNITS,
+]
+
+export function hasHandCalc(unitId: string): boolean {
+  return ALL_HANDCALC_UNITS.includes(unitId)
+}
+
+export function isFreePreviewHandCalc(unitId: string): boolean {
+  return !PRO_LOCK_ENABLED || FREE_PREVIEW_HANDCALC_UNITS.includes(unitId)
+}
+
 export interface AccessCodeMeta {
   hash: string
   tier: 'student' | 'reader' | 'sponsor'

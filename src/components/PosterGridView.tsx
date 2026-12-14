@@ -1,7 +1,15 @@
-import { CheckCircle2, Clock, Filter, FlaskConical, Move3d, Search, Sparkles } from 'lucide-react'
+import { Calculator, CheckCircle2, Clock, Filter, FlaskConical, Move3d, Search, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { ALL_3D_UNITS, has3DLab, isFreePreview3D } from '../config/proAccess'
+import {
+  ALL_3D_UNITS,
+  ALL_HANDCALC_UNITS,
+  has3DLab,
+  hasHandCalc,
+  isFreePreview3D,
+  isFreePreviewHandCalc,
+} from '../config/proAccess'
 import { CURRICULUM_LAYERS, CURRICULUM_UNITS } from '../data/curriculum'
+import { HANDCALC_UI } from '../i18n/handCalcUiStrings'
 import { PRO_UI } from '../i18n/proUiStrings'
 import { useI18n } from '../i18n/useI18n'
 import type { LayerId } from '../types/curriculum'
@@ -14,7 +22,7 @@ interface PosterGridViewProps {
   onSelectUnit: (unitId: string) => void
 }
 
-type QuickPreset = 'ALL' | 'LAB3D' | 'READY' | 'FIG1' | 'FIG2' | 'FIG3' | 'SIXLAYERS'
+type QuickPreset = 'ALL' | 'LAB3D' | 'HANDCALC' | 'READY' | 'FIG1' | 'FIG2' | 'FIG3' | 'SIXLAYERS'
 
 export function PosterGridView({
   initialLayerFilter,
@@ -23,6 +31,7 @@ export function PosterGridView({
 }: PosterGridViewProps) {
   const { locale, t, extra, getUnitLocalized } = useI18n()
   const proUi = PRO_UI[locale]
+  const hcUi = HANDCALC_UI[locale]
   const [preset, setPreset] = useState<QuickPreset>('ALL')
   const [query, setQuery] = useState('')
 
@@ -36,6 +45,7 @@ export function PosterGridView({
     return CURRICULUM_UNITS.filter((u) => {
       if (initialLayerFilter !== 'ALL' && u.layerId !== initialLayerFilter) return false
       if (preset === 'LAB3D' && !has3DLab(u.id)) return false
+      if (preset === 'HANDCALC' && !hasHandCalc(u.id)) return false
       if (preset === 'READY' && u.status !== 'ready') return false
       if (preset === 'FIG1' && u.refImageTag !== '附圖一｜經典 ML 數學') return false
       if (preset === 'FIG2' && u.refImageTag !== '附圖二｜詞嵌入對比') return false
@@ -65,6 +75,7 @@ export function PosterGridView({
               [
                 ['ALL', `${t.poster.allUnits} (${CURRICULUM_UNITS.length})`],
                 ['LAB3D', `3D (${ALL_3D_UNITS.length})`],
+                ['HANDCALC', `${hcUi.posterFilter} (${ALL_HANDCALC_UNITS.length})`],
                 ['READY', `${t.poster.readyOnly} (${readyCount})`],
                 ['FIG1', t.poster.fig1],
                 ['FIG2', t.poster.fig2],
@@ -232,6 +243,18 @@ export function PosterGridView({
                       >
                         <Move3d className="w-2.5 h-2.5" />
                         {isFreePreview3D(unit.id) ? proUi.free3dBadge : proUi.poster3dTag}
+                      </span>
+                    )}
+                    {hasHandCalc(unit.id) && (
+                      <span
+                        className={`inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                          isFreePreviewHandCalc(unit.id)
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/35'
+                            : 'bg-orange-500/12 text-orange-700 dark:text-orange-300 border border-orange-500/30'
+                        }`}
+                      >
+                        <Calculator className="w-2.5 h-2.5" />
+                        {isFreePreviewHandCalc(unit.id) ? hcUi.posterTagFree : hcUi.posterTagPro}
                       </span>
                     )}
                     {unit.sixLayerTag && (

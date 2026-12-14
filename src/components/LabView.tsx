@@ -28,6 +28,7 @@ import { SimulatorRegistry } from '../simulators/SimulatorRegistry'
 import { Simulator3DRegistry } from '../simulators/three/Simulator3DRegistry'
 import type { CurriculumUnit } from '../types/curriculum'
 import { AlgorithmThumbnail } from './AlgorithmThumbnail'
+import { HandCalcRegistry } from './handcalc/HandCalcRegistry'
 import { MathFormula } from './MathFormula'
 import { VoiceNarrationBar } from './VoiceNarrationBar'
 
@@ -241,6 +242,9 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
               </div>
             </div>
           )}
+
+          {/* Worked Numerical Walkthrough Scratchpad (when available for this unit) */}
+          <HandCalcRegistry key={`hc-${unit.id}`} unitId={unit.id} onSelectUnit={onSelectUnit} />
 
           {/* Pros, Cons & Real-world Use Cases */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

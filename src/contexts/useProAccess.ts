@@ -8,6 +8,7 @@ export interface ProAccessContextValue {
   openModal: () => void
   closeModal: () => void
   canAccess3D: (unitId: string) => boolean
+  canAccessHandCalc: (unitId: string) => boolean
   unlockWithCode: (code: string) => Promise<boolean>
   lockAgain: () => void
 }
