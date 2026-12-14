@@ -12,8 +12,19 @@ export const PRO_LOCK_ENABLED = true
 /** 永久免費公開試玩的旗艦 3D 實驗室（口碑展示代表作） */
 export const FREE_PREVIEW_3D_UNITS: readonly string[] = ['0.3', '1.6']
 
-/** 需憑課堂／書友／贊助通行碼解鎖的進階 3D 實驗室 */
-export const PRO_3D_UNITS: readonly string[] = ['4.2', '6.1', '7.2']
+/** 需憑課堂／書友／贊助通行碼解鎖的進階 3D 實驗室（共 10 座，合共全站 12 座 S 級 3D） */
+export const PRO_3D_UNITS: readonly string[] = [
+  '0.1',
+  '3.4',
+  '4.1',
+  '4.2',
+  '5.1',
+  '6.1',
+  '7.2',
+  '7.5',
+  '9.3',
+  '9.4',
+]
 
 /** 目前已上線的所有 3D 互動實驗室單元 ID */
 export const ALL_3D_UNITS: readonly string[] = [...FREE_PREVIEW_3D_UNITS, ...PRO_3D_UNITS]

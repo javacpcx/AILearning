@@ -4,11 +4,18 @@ import { useProAccess } from '../../contexts/useProAccess'
 import { PRO_UI } from '../../i18n/proUiStrings'
 import { useI18n } from '../../i18n/useI18n'
 
+const VectorSpace3DLab = lazy(() => import('./VectorSpace3DLab'))
 const GradientDescent3DLab = lazy(() => import('./GradientDescent3DLab'))
 const SvmKernel3DLab = lazy(() => import('./SvmKernel3DLab'))
+const Gmm3DLab = lazy(() => import('./Gmm3DLab'))
+const Pca3DLab = lazy(() => import('./Pca3DLab'))
 const TsneSwissRoll3DLab = lazy(() => import('./TsneSwissRoll3DLab'))
+const MlpTopology3DLab = lazy(() => import('./MlpTopology3DLab'))
 const CnnTensor3DLab = lazy(() => import('./CnnTensor3DLab'))
 const Embeddings3DLab = lazy(() => import('./Embeddings3DLab'))
+const Transformer3DLab = lazy(() => import('./Transformer3DLab'))
+const Gnn3DLab = lazy(() => import('./Gnn3DLab'))
+const FlowMatching3DLab = lazy(() => import('./FlowMatching3DLab'))
 
 interface Simulator3DRegistryProps {
   unitId: string
@@ -77,20 +84,41 @@ export function Simulator3DRegistry({ unitId, onSelectUnit }: Simulator3DRegistr
 
   let content: React.ReactNode = null
   switch (unitId) {
+    case '0.1':
+      content = <VectorSpace3DLab />
+      break
     case '0.3':
       content = <GradientDescent3DLab />
       break
     case '1.6':
       content = <SvmKernel3DLab />
       break
+    case '3.4':
+      content = <Gmm3DLab />
+      break
+    case '4.1':
+      content = <Pca3DLab />
+      break
     case '4.2':
       content = <TsneSwissRoll3DLab />
+      break
+    case '5.1':
+      content = <MlpTopology3DLab />
       break
     case '6.1':
       content = <CnnTensor3DLab />
       break
     case '7.2':
       content = <Embeddings3DLab />
+      break
+    case '7.5':
+      content = <Transformer3DLab />
+      break
+    case '9.3':
+      content = <Gnn3DLab />
+      break
+    case '9.4':
+      content = <FlowMatching3DLab />
       break
     default:
       return null
