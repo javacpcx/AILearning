@@ -3,10 +3,12 @@ import {
   Compass,
   FlaskConical,
   Globe,
+  KeyRound,
   LayoutGrid,
   Moon,
   Sigma,
   Sun,
+  Unlock,
   UserRound,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -15,8 +17,11 @@ import { AuthorView } from './components/AuthorView'
 import { GlossaryView } from './components/GlossaryView'
 import { LabView } from './components/LabView'
 import { PosterGridView } from './components/PosterGridView'
+import { ProUnlockModal } from './components/ProUnlockModal'
 import { RoadmapView } from './components/RoadmapView'
+import { useProAccess } from './contexts/useProAccess'
 import { CURRICULUM_UNITS, getUnitById } from './data/curriculum'
+import { PRO_UI } from './i18n/proUiStrings'
 import { useI18n } from './i18n/useI18n'
 import { type FontScale, LOCALE_LIST, type Locale } from './i18n/types'
 import type { LayerId, ViewMode } from './types/curriculum'
@@ -31,6 +36,8 @@ function loadInitialFontScale(): FontScale {
 
 export function App() {
   const { locale, setLocale, t } = useI18n()
+  const { unlocked, openModal } = useProAccess()
+  const proUi = PRO_UI[locale]
   const [view, setView] = useState<ViewMode>('poster')
   const [selectedUnitId, setSelectedUnitId] = useState<string>('1.6')
   const [layerFilter, setLayerFilter] = useState<LayerId | 'ALL'>('ALL')
@@ -123,8 +130,24 @@ export function App() {
             ))}
           </nav>
 
-          {/* Right Utility Controls: 6-Language Dropdown + S/M/L Font Scale + Theme */}
+          {/* Right Utility Controls: Pro 3D Unlock + 6-Language Dropdown + S/M/L Font Scale + Theme */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Pro 3D Access Code Button */}
+            <button
+              type="button"
+              onClick={openModal}
+              className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-colors cursor-pointer shrink-0 ${
+                unlocked
+                  ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20'
+                  : 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white'
+              }`}
+              title={proUi.modal.title}
+            >
+              {unlocked ? <Unlock className="w-3.5 h-3.5 shrink-0" /> : <KeyRound className="w-3.5 h-3.5 shrink-0" />}
+              <span className="hidden md:inline">{unlocked ? proUi.unlockedBadge : proUi.pro3dBadge}</span>
+              <span className="md:hidden">3D</span>
+            </button>
+
             {/* 6-Language Selector */}
             <label className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-indigo-400 transition-colors cursor-pointer">
               <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
@@ -230,6 +253,9 @@ export function App() {
 
       {/* Floating Context-Aware AI Tutor Drawer */}
       <AiTutorDrawer currentView={view} activeUnit={selectedUnit} />
+
+      {/* Pro 3D Access Code Unlock Modal */}
+      <ProUnlockModal />
 
       {/* Footer */}
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 pt-4 pb-20 sm:pb-4 px-4 text-center text-xs text-[var(--text-secondary)]">

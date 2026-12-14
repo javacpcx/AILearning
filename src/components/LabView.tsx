@@ -6,16 +6,26 @@ import {
   ChevronUp,
   Clock,
   Compass,
+  KeyRound,
+  Layers,
   Lightbulb,
   Link2,
+  Lock,
+  Move3d,
   Scale,
   Sigma,
+  Sparkles,
   Target,
+  Unlock,
 } from 'lucide-react'
 import { useState } from 'react'
+import { has3DLab, isFreePreview3D } from '../config/proAccess'
+import { useProAccess } from '../contexts/useProAccess'
 import { CURRICULUM_UNITS, getLayerById, getUnitById } from '../data/curriculum'
+import { PRO_UI } from '../i18n/proUiStrings'
 import { useI18n } from '../i18n/useI18n'
 import { SimulatorRegistry } from '../simulators/SimulatorRegistry'
+import { Simulator3DRegistry } from '../simulators/three/Simulator3DRegistry'
 import type { CurriculumUnit } from '../types/curriculum'
 import { AlgorithmThumbnail } from './AlgorithmThumbnail'
 import { MathFormula } from './MathFormula'
@@ -29,7 +39,14 @@ interface LabViewProps {
 
 export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
   const { locale, t, extra, getUnitLocalized, getUnitDetail } = useI18n()
+  const { unlocked, openModal } = useProAccess()
+  const proUi = PRO_UI[locale]
   const [showDerivations, setShowDerivations] = useState(true)
+  const [prefer3D, setPrefer3D] = useState(false)
+
+  const unitHas3D = has3DLab(unit.id)
+  const unitFree3D = isFreePreview3D(unit.id)
+  const show3D = unitHas3D && prefer3D
 
   const layer = getLayerById(unit.layerId)
   const loc = getUnitLocalized(unit.id)
@@ -129,10 +146,79 @@ export function LabView({ unit, onSelectUnit, onBackToPoster }: LabViewProps) {
 
       {/* Main Split Layout: Interactive SVG Simulator (Left 7/12) + Dual-Track Math Panel (Right 5/12) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* Left: Live Vector Simulator */}
+        {/* Left: Live Vector / 3D WebGL Simulator */}
         <div className="xl:col-span-7 min-w-0 space-y-4">
+          {unitHas3D && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/30 bg-gradient-to-r from-indigo-500/10 via-violet-500/8 to-[var(--bg-surface)] px-3 py-2 shadow-2xs">
+              <div className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] p-0.5 gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setPrefer3D(false)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                    !show3D
+                      ? 'bg-[var(--bg-surface)] text-indigo-600 dark:text-indigo-400 shadow-xs'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  {proUi.mode2d}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrefer3D(true)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                    show3D
+                      ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs'
+                      : 'text-[var(--text-secondary)] hover:text-indigo-600 dark:hover:text-indigo-400'
+                  }`}
+                >
+                  <Move3d className="w-3.5 h-3.5" />
+                  {proUi.mode3d}
+                  {!unitFree3D && !unlocked && <Lock className="w-3 h-3 opacity-80" />}
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {unitFree3D ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                    <Sparkles className="w-3 h-3" />
+                    {proUi.free3dBadge}
+                  </span>
+                ) : unlocked ? (
+                  <button
+                    type="button"
+                    onClick={openModal}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer"
+                  >
+                    <Unlock className="w-3 h-3" />
+                    {proUi.unlockedBadge}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={openModal}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <KeyRound className="w-3 h-3" />
+                    {proUi.gate.unlockBtn}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           {unit.status === 'ready' ? (
-            <SimulatorRegistry unitId={unit.id} />
+            show3D ? (
+              <Simulator3DRegistry
+                unitId={unit.id}
+                onSelectUnit={(targetId) => {
+                  setPrefer3D(true)
+                  onSelectUnit(targetId)
+                }}
+              />
+            ) : (
+              <SimulatorRegistry unitId={unit.id} />
+            )
           ) : (
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">

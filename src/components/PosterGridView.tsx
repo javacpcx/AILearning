@@ -1,6 +1,8 @@
-import { CheckCircle2, Clock, Filter, FlaskConical, Search, Sparkles } from 'lucide-react'
+import { CheckCircle2, Clock, Filter, FlaskConical, Move3d, Search, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { ALL_3D_UNITS, has3DLab, isFreePreview3D } from '../config/proAccess'
 import { CURRICULUM_LAYERS, CURRICULUM_UNITS } from '../data/curriculum'
+import { PRO_UI } from '../i18n/proUiStrings'
 import { useI18n } from '../i18n/useI18n'
 import type { LayerId } from '../types/curriculum'
 import { AlgorithmThumbnail } from './AlgorithmThumbnail'
@@ -12,7 +14,7 @@ interface PosterGridViewProps {
   onSelectUnit: (unitId: string) => void
 }
 
-type QuickPreset = 'ALL' | 'READY' | 'FIG1' | 'FIG2' | 'FIG3' | 'SIXLAYERS'
+type QuickPreset = 'ALL' | 'LAB3D' | 'READY' | 'FIG1' | 'FIG2' | 'FIG3' | 'SIXLAYERS'
 
 export function PosterGridView({
   initialLayerFilter,
@@ -20,6 +22,7 @@ export function PosterGridView({
   onSelectUnit,
 }: PosterGridViewProps) {
   const { locale, t, extra, getUnitLocalized } = useI18n()
+  const proUi = PRO_UI[locale]
   const [preset, setPreset] = useState<QuickPreset>('ALL')
   const [query, setQuery] = useState('')
 
@@ -32,6 +35,7 @@ export function PosterGridView({
     const q = query.trim().toLowerCase()
     return CURRICULUM_UNITS.filter((u) => {
       if (initialLayerFilter !== 'ALL' && u.layerId !== initialLayerFilter) return false
+      if (preset === 'LAB3D' && !has3DLab(u.id)) return false
       if (preset === 'READY' && u.status !== 'ready') return false
       if (preset === 'FIG1' && u.refImageTag !== '附圖一｜經典 ML 數學') return false
       if (preset === 'FIG2' && u.refImageTag !== '附圖二｜詞嵌入對比') return false
@@ -60,6 +64,7 @@ export function PosterGridView({
             {(
               [
                 ['ALL', `${t.poster.allUnits} (${CURRICULUM_UNITS.length})`],
+                ['LAB3D', `3D (${ALL_3D_UNITS.length})`],
                 ['READY', `${t.poster.readyOnly} (${readyCount})`],
                 ['FIG1', t.poster.fig1],
                 ['FIG2', t.poster.fig2],
@@ -217,6 +222,18 @@ export function PosterGridView({
                 </p>
                 <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-[var(--border-subtle)]/70">
                   <div className="flex flex-wrap gap-1">
+                    {has3DLab(unit.id) && (
+                      <span
+                        className={`inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                          isFreePreview3D(unit.id)
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                            : 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30'
+                        }`}
+                      >
+                        <Move3d className="w-2.5 h-2.5" />
+                        {isFreePreview3D(unit.id) ? proUi.free3dBadge : proUi.poster3dTag}
+                      </span>
+                    )}
                     {unit.sixLayerTag && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-medium">
                         {extra.tagShortLabels[unit.sixLayerTag] ?? unit.sixLayerTag.split('｜')[0]}
